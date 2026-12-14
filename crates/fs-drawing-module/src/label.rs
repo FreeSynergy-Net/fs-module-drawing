@@ -81,6 +81,25 @@ impl Shape for Label {
         vec![*self.at.x(), *self.at.y()]
     }
 
+    fn raw(&self) -> RawShape {
+        let mut raw = RawShape::of(
+            Self::KIND,
+            &self.id,
+            &[
+                ("style", self.style.to_string()),
+                ("font", self.font.to_string()),
+                ("x", self.at.x().to_string()),
+                ("y", self.at.y().to_string()),
+            ],
+        );
+        for language in self.words.languages().flatten() {
+            if let Some(text) = self.words.pick(std::slice::from_ref(language)) {
+                raw.text.insert(language.canonical(), text.canonical());
+            }
+        }
+        raw
+    }
+
     fn summary(&self) -> Summary {
         Summary::of(format!(
             "\"{}\" at {} font {}{}",

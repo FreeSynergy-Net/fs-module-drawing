@@ -59,6 +59,20 @@ impl Shape for Segment {
         vec![*self.from.x(), *self.from.y(), *self.to.x(), *self.to.y()]
     }
 
+    fn raw(&self) -> RawShape {
+        RawShape::of(
+            Self::KIND,
+            &self.id,
+            &[
+                ("style", self.style.to_string()),
+                ("x1", self.from.x().to_string()),
+                ("y1", self.from.y().to_string()),
+                ("x2", self.to.x().to_string()),
+                ("y2", self.to.y().to_string()),
+            ],
+        )
+    }
+
     fn summary(&self) -> Summary {
         Summary::of(format!(
             "from {} to {}{}",

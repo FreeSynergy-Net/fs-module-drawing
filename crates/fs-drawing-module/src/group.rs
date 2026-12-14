@@ -41,6 +41,15 @@ impl Shape for Group {
         self.style.as_ref()
     }
 
+    fn raw(&self) -> RawShape {
+        let mut raw = RawShape::of(Self::KIND, &self.id, &[]);
+        if let Some(style) = &self.style {
+            raw.values.insert("style".to_owned(), style.to_string());
+        }
+        raw.children = self.members.iter().map(|m| m.raw()).collect();
+        raw
+    }
+
     fn summary(&self) -> Summary {
         Summary::of(format!(
             "{} shapes{}",

@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use fs_kernel_types::Decimal;
 
-use crate::{PathData, ShapeId, StyleName};
+use crate::{PathData, RawShape, ShapeId, StyleName};
 
 /// The word of a kind of shape (`rect`, `group`): what a form shows in its kind column and what the data names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -81,6 +81,10 @@ pub trait Shape: fmt::Debug + Send + Sync {
     fn outline(&self) -> Option<PathData> {
         None
     }
+
+    /// The shape as the data files write it (the form `ShapeKinds::build` reads), so a store keeps it and a reader makes the same
+    /// shape again.
+    fn raw(&self) -> RawShape;
 
     /// Every number the shape holds (coordinates and extents), so the rules can check them.
     fn numbers(&self) -> Vec<Decimal> {

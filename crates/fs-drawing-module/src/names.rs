@@ -72,6 +72,18 @@ impl DrawingName {
         Self::new(line)
     }
 
+    /// The name as the data files write it: one text per language tag (what [`Self::from_languages`] reads).
+    #[must_use]
+    pub fn languages(&self) -> BTreeMap<String, String> {
+        let mut texts = BTreeMap::new();
+        for language in self.0.languages().flatten() {
+            if let Some(text) = self.0.pick(std::slice::from_ref(language)) {
+                texts.insert(language.canonical(), text.canonical());
+            }
+        }
+        texts
+    }
+
     /// The text object.
     #[must_use]
     pub fn line(&self) -> &Line {

@@ -50,6 +50,17 @@ impl Shape for Path {
         Some(self.data.clone())
     }
 
+    fn raw(&self) -> RawShape {
+        RawShape::of(
+            Self::KIND,
+            &self.id,
+            &[
+                ("style", self.style.to_string()),
+                ("d", self.data.to_string()),
+            ],
+        )
+    }
+
     fn summary(&self) -> Summary {
         Summary::of(format!(
             "{} commands d {}{}",
