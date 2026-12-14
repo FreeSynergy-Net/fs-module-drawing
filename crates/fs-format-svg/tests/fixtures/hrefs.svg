@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="100" height="100">
+<image href="data:image/png;base64,AAAA" width="5" height="5"/>
+<a href="javascript:alert(1)"><rect x="1" y="1" width="5" height="5"/></a>
+<rect xlink:href="http://example.invalid/x" x="2" y="2" width="5" height="5"/>
+<rect href="https://example.invalid/y" x="3" y="3" width="5" height="5"/>
+<use href="data:image/svg+xml;base64,AAAA"/>
+<rect x="4" y="4" width="5" height="5"/>
+</svg>

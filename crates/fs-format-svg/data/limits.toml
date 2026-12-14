@@ -1,0 +1,19 @@
+# The bounds of one SVG reading (data, replaceable by a settings profile; nothing picks its own profile).
+# Most bytes of one file (the host's bound may be lower; the lower one wins).
+max_bytes = 16777216
+# Deepest XML element nesting (the root alone is 1).
+max_depth = 64
+# Most elements in one file.
+max_elements = 100000
+# Most XML nodes after entity expansion (elements, text, comments).
+max_nodes = 400000
+# Most attributes on one element.
+max_attributes = 64
+# Sum of squared attribute counts across the file (craft-svg guard).
+max_attribute_work = 1000000
+# Longest value of one attribute, in bytes.
+max_attribute_bytes = 262144
+# Bytes all entities may expand to; no document type is accepted at all, so this is only the second wall.
+max_entity_bytes = 0
+# A document type declaration (the source of every entity attack) is refused.
+allow_dtd = false

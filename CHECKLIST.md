@@ -19,7 +19,7 @@ These are the open items for this repo.
 - [ ] Style names are checked for their form only; check them against the style layer once it exists (a missing style is a card for the style layer).
 - [ ] Reader's language chain from the connection instead of the fixed `en` in the rows; the text of a `text` shape and the drawing name are text objects with all languages inside.
 - [ ] Settings profile for the limits (max shapes, depth, path length) and the page size (both ship as data defaults now).
-- [ ] Arc flags glued to the next number in path data (`a1 1 0 00.5.5`) are not read yet; path data is checked by commands and exact numbers.
+- [x] Arc flags glued to the next number in path data (`a1 1 0 00.5.5`) are read as single characters by the own `path_data.rs` too (2026-12-14, AC-2 branch `unreviewed/ac2-format-svg`; the own parser stays until the swap card below is done).
 - [ ] Remove the DEV-ONLY `[patch]` block of Cargo.toml and take registry versions once fs-kernel-types 0.1.12 (the base kinds) and the 0.7.0 line are tagged.
 - [ ] First CI run on the branch head (fmt, clippy, tests, the windows job).
 
@@ -37,7 +37,7 @@ These are the open items for this repo.
 - [ ] Newer heads exist than the pins of this repo (fs-kernel-interfaces next/0.7.0 efbf385b, fs-kernel-rpc next/0.7.0 af3f8d47, fs-kernel-types main 8f25e487 is current): take them together with the sibling repos in one step.
 - [ ] Merge reference: the legacy per-property merge, the unit clocks (`merge/`, `doc/`, `clock.rs`) stay in fs-draw ONLY as a reference for test cases; live concurrent editing is Loro + iroh behind a trait (decided, artcraft-gap-table), until then one writer with `expect`. `order.rs` is not moved: element order is fs-lib-rank.
 - [ ] Board (card for fs-module-board): the legacy Board/Page/Connector/Anchor model and the page and cycle rules of `reading/` belong to the board module. The legacy Anchor becomes a field or extension of the EXISTING board connector (no second connector object); the geometry of the arrow stays in drawing; pages are a new board concept, decided there.
-- [ ] Stage 2: SVG import and export as the format kind `fs-format-svg` (AC-2, from the legacy `svg/` writer only as a reference for test cases; the unpublished adapter lives in this repo).
+- [x] Stage 2: SVG import and export as the format kind `fs-format-svg` (AC-2): the crate (reader with hostile fixtures, writer, round trip, conformance kit) as an unpublished member (2026-12-14, branch `unreviewed/ac2-format-svg`). Open: the service wiring (card below).
 - [ ] Stage 2: media kinds (Depiction, MediaRef, `vector-2d` export) after fs-kernel-types 0.1.13.
 - [ ] Inside `fs-drawing-geometry` numbers are f64 (craft-geom, the rstar index): they never cross the crate edge, but a hit or a box is only as exact as f64 (the result is turned back to the shortest exact decimal). Check once whether an exact engine is needed for very large coordinates (limit today +-1e15).
 - [ ] Not moved from the legacy geometry: align and distribute (editor commands of the D2 slice, as moves with exact numbers), rotation (a shape has no angle here); the legacy editor commands `repo/editor/*` (add, props, transform, tree, undo, copy) are the list of what D2 needs, rebuilt over the Shape objects, not moved.
@@ -50,5 +50,18 @@ These are the open items for this repo.
 - [ ] Supply-chain allow line for the git source of craft-geom (storytold/craft-libs, exact revision 091f0173), reviewed once in the source gate, with the notice and attribution files shipped in the package
 - [ ] Bump the craft-geom revision through the foreign-pin-bump workflow in a short rhythm (follow upstream, never patch their code); a red adapter kit is an adapter fix
 - [ ] The legacy tests of the old drawing program that stay behind are accounted for per area in a drop list (where each responsibility lives now or which card holds it); the legacy code is not deleted before each area has a home or an accepted drop
+
+## AC-2 `fs-format-svg` cards (2026-12-14)
+
+- [ ] Service wiring: `drawing.import` / `drawing.export` commands behind the door; the module declares `drawing.create` and `drawing.shape.add` for import (the words in `crates/fs-format-svg/data/import.toml`) and hands `Node` trees of the shape objects (field names of `RawShape`) to the writer.
+- [ ] SVGZ with an inflate-ratio bound (craft-svg `svgz::inflate` bounds output bytes only, not the ratio); plain `.svg` only in version 1.
+- [ ] Upstream issue (craft-libs, from the user's profile): make the limits of `paths::import` caller-passable (its constants are fixed; `fs-format-svg` runs the public preflight with our limits and does not call `paths::import`, which flattens every shape to a Bezier path in millimetres, skips text and refuses a file holding a script).
+- [ ] Style creation by import is a command of the style layer (new style entries carrying the colour value); until then an unknown paint becomes the default style and is told in `left_out`; the table of paints is data (`crates/fs-format-svg/data/colours.toml`).
+- [ ] `craft-svg` (and with it `fs-format-svg`) moves to its own repo when craft-svg is published on a registry.
+- [ ] Text with `tspan` and rounded corners (`rx`, `ry`) of a rect; `use` with an internal `#id` (instantiated within the element and nesting limits); `transform` (today the element is left out); inheritance of more than fill, stroke and stroke width.
+- [ ] Absolute units: done (px, in, pc exact; mm, cm, pt exact rationals rounded at 28 digits). Percent, em, ex stay left out (they need a context).
+- [ ] Swap the own `path_data.rs` for craft-svg's path grammar behind our trait in the module itself (the import already uses craft's grammar and the own parser only checks what comes out); then delete `path_data.rs` (the compact arc flag is fixed in it meanwhile).
+- [ ] `fs-format-svg/src/numbers.rs` repeats the f64 to decimal rule of `fs-drawing-geometry/src/edge.rs`: one shared small crate or a public function of the adapter.
+- [ ] Cargo-deny source line for the craft-libs git source in `fs-tool-release` configs/deny.toml (landing separately); Windows job must show `fs-format-svg` green.
 
 Prepared with the help of an AI assistant (Claude).

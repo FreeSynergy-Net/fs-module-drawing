@@ -45,6 +45,18 @@ impl DrawingLimits {
         toml::from_str(text).map_err(|why| unreadable("limits", why))
     }
 
+    /// The most shapes of one drawing, counting the shapes inside groups.
+    #[must_use]
+    pub fn max_shapes(&self) -> usize {
+        self.shapes
+    }
+
+    /// The deepest nesting of groups (a shape on the drawing itself is depth 1).
+    #[must_use]
+    pub fn max_depth(&self) -> usize {
+        self.depth
+    }
+
     /// The longest path data of one path, in characters.
     #[must_use]
     pub fn max_path_length(&self) -> usize {
