@@ -77,7 +77,11 @@ impl DrawingName {
     pub fn languages(&self) -> BTreeMap<String, String> {
         let mut texts = BTreeMap::new();
         for language in self.0.languages().flatten() {
-            if let Some(text) = self.0.pick(std::slice::from_ref(language)) {
+            if let Some(text) = self
+                .0
+                .show(&LanguageChain::new(vec![language.clone()]))
+                .value()
+            {
                 texts.insert(language.canonical(), text.canonical());
             }
         }

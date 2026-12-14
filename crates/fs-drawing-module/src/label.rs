@@ -93,7 +93,11 @@ impl Shape for Label {
             ],
         );
         for language in self.words.languages().flatten() {
-            if let Some(text) = self.words.pick(std::slice::from_ref(language)) {
+            if let Some(text) = self
+                .words
+                .show(&LanguageChain::new(vec![language.clone()]))
+                .value()
+            {
                 raw.text.insert(language.canonical(), text.canonical());
             }
         }
