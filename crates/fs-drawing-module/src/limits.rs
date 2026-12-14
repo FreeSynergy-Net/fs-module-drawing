@@ -3,15 +3,17 @@
 //! Pattern: Parameter Object (data with a default) - `data/limits.toml` ships the defaults; a settings profile replaces them later and
 //! nothing picks its own. A drawing is checked against them where it is made, so a stored drawing always keeps them.
 
+use fs_kernel_types::Decimal;
 use serde::Deserialize;
 
+use crate::exact;
 use crate::words::unreadable;
 use crate::{DrawingProblem, SharedShape, shape::walk};
 
 const STANDARD: &str = include_str!("../data/limits.toml");
 
 /// How many shapes, how deep and how long a path may be.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct DrawingLimits {
     #[serde(rename = "max_shapes")]
     shapes: usize,
@@ -19,6 +21,10 @@ pub struct DrawingLimits {
     depth: usize,
     #[serde(rename = "max_path_length")]
     path_length: usize,
+    #[serde(rename = "max_coordinate")]
+    coordinate: String,
+    #[serde(rename = "max_text_bytes")]
+    text_bytes: usize,
 }
 
 impl DrawingLimits {
@@ -45,6 +51,30 @@ impl DrawingLimits {
         self.path_length
     }
 
+    /// The longest text of one text shape, in bytes (one language).
+    #[must_use]
+    pub fn max_text_bytes(&self) -> usize {
+        self.text_bytes
+    }
+
+    /// Whether `number` lies within the farthest coordinate (either side of zero): the rule of fs-draw `coord`, +-1e15, exact.
+    ///
+    /// # Errors
+    /// [`DrawingProblem::CoordinateTooFar`], or [`DrawingProblem::Data`] when the limit itself does not read.
+    pub fn admit_number(&self, number: &Decimal) -> Result<(), DrawingProblem> {
+        let farthest =
+            Decimal::parse(&self.coordinate).map_err(|_| unreadable("limits", "max_coordinate"))?;
+        let magnitude = if number.is_negative() {
+            exact::difference(&Decimal::from_i64(0), number)?
+        } else {
+            *number
+        };
+        if magnitude > farthest {
+            return Err(DrawingProblem::CoordinateTooFar(number.to_string()));
+        }
+        Ok(())
+    }
+
     /// Whether `shapes` (the top level of a drawing) keep the rules: count, nesting and one id per shape.
     ///
     /// # Errors
@@ -58,13 +88,20 @@ impl DrawingLimits {
         }
         let mut seen = std::collections::BTreeSet::new();
         let mut twice = None;
+        let mut far = Ok(());
         for shape in shapes {
             walk(shape.as_ref(), &mut |s| {
+                for number in s.numbers() {
+                    if far.is_ok() {
+                        far = self.admit_number(&number);
+                    }
+                }
                 if !seen.insert(s.id().clone()) && twice.is_none() {
                     twice = Some(s.id().to_string());
                 }
             });
         }
+        far?;
         twice.map_or(Ok(()), |id| Err(DrawingProblem::ShapeIdTwice(id)))
     }
 }

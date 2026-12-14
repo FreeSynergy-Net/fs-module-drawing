@@ -4,10 +4,14 @@
 
 use std::sync::Arc;
 
+use fs_kernel_types::Decimal;
+
+use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
 use crate::{
-    DrawingProblem, Extent, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary,
+    DrawingProblem, Extent, PathData, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName,
+    Summary,
 };
 
 /// An ellipse.
@@ -46,6 +50,14 @@ impl Shape for Ellipse {
 
     fn style(&self) -> Option<&StyleName> {
         Some(&self.style)
+    }
+
+    fn outline(&self) -> Option<PathData> {
+        outline::of_ellipse(&self.center, &self.radii)
+    }
+
+    fn numbers(&self) -> Vec<Decimal> {
+        outline::frame_numbers(&self.center, &self.radii)
     }
 
     fn summary(&self) -> Summary {

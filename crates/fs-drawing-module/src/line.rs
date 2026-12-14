@@ -4,9 +4,14 @@
 
 use std::sync::Arc;
 
+use fs_kernel_types::Decimal;
+
+use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
-use crate::{DrawingProblem, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary};
+use crate::{
+    DrawingProblem, PathData, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary,
+};
 
 /// A straight line.
 #[derive(Clone, Debug)]
@@ -44,6 +49,14 @@ impl Shape for Segment {
 
     fn style(&self) -> Option<&StyleName> {
         Some(&self.style)
+    }
+
+    fn outline(&self) -> Option<PathData> {
+        outline::of_segment(&self.from, &self.to)
+    }
+
+    fn numbers(&self) -> Vec<Decimal> {
+        vec![*self.from.x(), *self.from.y(), *self.to.x(), *self.to.y()]
     }
 
     fn summary(&self) -> Summary {

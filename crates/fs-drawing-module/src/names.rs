@@ -85,3 +85,29 @@ impl DrawingName {
         self.0.show(chain).value().map(|text| text.canonical())
     }
 }
+
+/// The revision of a drawing: it starts at 1 and grows by one with every change. An edit names the one it was read at.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Revision(u64);
+
+impl Revision {
+    /// The first revision.
+    pub(crate) const FIRST: Self = Self(1);
+
+    /// The revision after this one.
+    pub(crate) fn next(self) -> Self {
+        Self(self.0 + 1)
+    }
+
+    /// A revision read from outside (the expectation of an edit, the revision of a stored object).
+    #[must_use]
+    pub const fn read(number: u64) -> Self {
+        Self(number)
+    }
+
+    /// The number, for the wire and the store only.
+    #[must_use]
+    pub const fn number(self) -> u64 {
+        self.0
+    }
+}

@@ -1,0 +1,88 @@
+//! The shape `diamond`.
+//!
+//! Pattern: Strategy (one kind of shape behind the trait `Shape`) - a diamond (a rhombus) inside the frame given by its top-left corner and its extent: it touches the middle of each side.
+
+use std::sync::Arc;
+
+use fs_kernel_types::Decimal;
+
+use crate::outline;
+use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
+use crate::shape::styled;
+use crate::{
+    DrawingProblem, Extent, PathData, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName,
+    Summary,
+};
+
+/// A diamond.
+#[derive(Clone, Debug)]
+pub struct Diamond {
+    id: ShapeId,
+    style: StyleName,
+    origin: Point,
+    extent: Extent,
+}
+
+impl Diamond {
+    /// The word of the kind.
+    pub const KIND: ShapeKind = ShapeKind::named("diamond");
+
+    /// A diamond.
+    #[must_use]
+    pub fn new(id: ShapeId, style: StyleName, origin: Point, extent: Extent) -> Self {
+        Self {
+            id,
+            style,
+            origin,
+            extent,
+        }
+    }
+}
+
+impl Shape for Diamond {
+    fn id(&self) -> &ShapeId {
+        &self.id
+    }
+
+    fn kind(&self) -> ShapeKind {
+        Self::KIND
+    }
+
+    fn style(&self) -> Option<&StyleName> {
+        Some(&self.style)
+    }
+
+    fn outline(&self) -> Option<PathData> {
+        outline::of_frame(&self.origin, &self.extent, true)
+    }
+
+    fn numbers(&self) -> Vec<Decimal> {
+        outline::frame_numbers(&self.origin, &self.extent)
+    }
+
+    fn summary(&self) -> Summary {
+        Summary::of(format!(
+            "at {} size {}{}",
+            self.origin,
+            self.extent,
+            styled(self.style())
+        ))
+    }
+}
+
+pub(crate) struct DiamondFactory;
+
+impl ShapeFactory for DiamondFactory {
+    fn word(&self) -> &'static str {
+        Diamond::KIND.word()
+    }
+
+    fn build(&self, raw: &RawShape, _: &ShapeKinds) -> Result<SharedShape, DrawingProblem> {
+        Ok(Arc::new(Diamond::new(
+            ShapeId::parse(&raw.id)?,
+            raw.styled()?,
+            Point::read(raw.need("x")?, raw.need("y")?)?,
+            Extent::read(raw.need("width")?, raw.need("height")?)?,
+        )))
+    }
+}

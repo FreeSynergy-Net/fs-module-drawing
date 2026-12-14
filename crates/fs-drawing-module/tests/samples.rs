@@ -73,7 +73,7 @@ fn with(shape: &str, limits: &str) -> Result<Samples, fs_drawing_module::Drawing
     Samples::read(&data, DrawingLimits::read(limits).unwrap())
 }
 
-const LIMITS: &str = "max_shapes = 2\nmax_depth = 2\nmax_path_length = 20\n";
+const LIMITS: &str = "max_shapes = 2\nmax_depth = 2\nmax_path_length = 20\nmax_coordinate = \"1000\"\nmax_text_bytes = 100\n";
 
 #[test]
 fn the_rules_of_the_limits_are_kept() {
@@ -96,7 +96,7 @@ fn the_rules_of_the_limits_are_kept() {
     assert!(matches!(
         with(
             deep,
-            "max_shapes = 9\nmax_depth = 2\nmax_path_length = 20\n"
+            "max_shapes = 9\nmax_depth = 2\nmax_path_length = 20\nmax_coordinate = \"1000\"\nmax_text_bytes = 100\n"
         ),
         Err(fs_drawing_module::DrawingProblem::TooDeep)
     ));

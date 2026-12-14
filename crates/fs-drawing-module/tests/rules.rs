@@ -100,3 +100,75 @@ fn path_data_is_checked_at_the_edge() {
     }
     assert!(PathData::parse("M 1 2 L 3 4", 5).is_err());
 }
+
+#[test]
+fn a_diamond_is_a_shape_of_its_own_kind() {
+    let kinds =
+        fs_drawing_module::ShapeKinds::standard(fs_drawing_module::DrawingLimits::standard());
+    let raw: fs_drawing_module::RawShape = toml::from_str(
+        r#"kind = "diamond"
+id = "d1"
+style = "stroke.default"
+x = "0"
+y = "0"
+width = "10"
+height = "20""#,
+    )
+    .unwrap();
+    let shape = kinds.build(&raw).unwrap();
+    assert_eq!(shape.kind().word(), "diamond");
+    assert!(shape.outline().is_some());
+}
+
+// Moved from fs-draw c4ec0c13 (tag v0.0.2), tests/coord_limits.rs and src/validate.rs `coord`: a coordinate or size within +-1e15
+// at every entry. Adapted: exact decimals, so "finite" cannot fail any more and the limit is data (`max_coordinate`).
+#[test]
+fn a_number_beyond_the_farthest_coordinate_is_refused_either_side() {
+    use fs_drawing_module::DrawingLimits;
+    use fs_kernel_types::Decimal;
+    let limits = DrawingLimits::standard();
+    for fine in ["0", "1000000000000000", "-1000000000000000", "0.000000001"] {
+        limits.admit_number(&Decimal::parse(fine).unwrap()).unwrap();
+    }
+    for far in ["1000000000000001", "-1000000000000001", "99999999999999999"] {
+        assert!(
+            matches!(
+                limits.admit_number(&Decimal::parse(far).unwrap()),
+                Err(DrawingProblem::CoordinateTooFar(_))
+            ),
+            "{far}"
+        );
+    }
+}
+
+#[test]
+fn a_shape_with_a_far_number_keeps_the_drawing_from_being_made() {
+    use fs_drawing_module::{Drawing, DrawingId, DrawingLimits, DrawingName, Rect};
+    let far = Rect::new(
+        ShapeId::parse("r").unwrap(),
+        StyleName::parse("stroke.default").unwrap(),
+        Point::read("2000000000000000", "0").unwrap(),
+        Extent::read("1", "1").unwrap(),
+    );
+    let made = Drawing::kept(
+        DrawingId::read("d"),
+        DrawingName::in_language("en", "x").unwrap(),
+        CanvasSize::read("10", "10").unwrap(),
+        vec![std::sync::Arc::new(far)],
+        &DrawingLimits::standard(),
+    );
+    assert!(matches!(made, Err(DrawingProblem::CoordinateTooFar(_))));
+}
+
+// Moved from fs-draw c4ec0c13, src/validate.rs `text` (MAX_TEXT_BYTES), as a rule of the text shape.
+#[test]
+fn a_text_over_the_limit_is_refused() {
+    use fs_drawing_module::{DrawingLimits, ShapeKinds};
+    let kinds = ShapeKinds::standard(DrawingLimits::standard());
+    let long = "a".repeat(DrawingLimits::standard().max_text_bytes() + 1);
+    let raw: fs_drawing_module::RawShape = toml::from_str(&format!(
+        "kind = \"text\"\nid = \"t\"\nstyle = \"stroke.default\"\nfont = \"font.body\"\nx = \"0\"\ny = \"0\"\ntext = {{ en = \"{long}\" }}"
+    ))
+    .unwrap();
+    assert_eq!(kinds.build(&raw).err(), Some(DrawingProblem::TextTooLong));
+}

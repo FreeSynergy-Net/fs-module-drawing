@@ -40,6 +40,17 @@ pub enum DrawingProblem {
     Type(TypeProblem),
     /// Data (the limits or the samples) that cannot be read; the text says where.
     Data(String),
+    /// A box whose second corner lies before the first.
+    BoundsInverted,
+    /// A number beyond the farthest coordinate the rules allow.
+    CoordinateTooFar(String),
+    /// A text longer than the rules allow.
+    TextTooLong,
+    /// The drawing changed since the revision the caller expected; the one now is given.
+    Conflict {
+        /// The revision the drawing has now.
+        current: crate::Revision,
+    },
     /// The store itself failed; nothing was changed.
     Unavailable(String),
 }
@@ -67,6 +78,16 @@ impl fmt::Display for DrawingProblem {
             Self::ShapeFieldMissing(n) => write!(f, "the shape needs \"{n}\""),
             Self::Type(why) => write!(f, "{why:?}"),
             Self::Data(why) => write!(f, "the data cannot be read: {why}"),
+            Self::BoundsInverted => f.write_str("the box ends before it starts"),
+            Self::CoordinateTooFar(n) => write!(f, "{n} is beyond the farthest coordinate allowed"),
+            Self::TextTooLong => f.write_str("the text is longer than allowed"),
+            Self::Conflict { current } => {
+                write!(
+                    f,
+                    "the drawing changed meanwhile (now at revision {})",
+                    current.number()
+                )
+            }
             Self::Unavailable(why) => write!(f, "the store failed: {why}"),
         }
     }

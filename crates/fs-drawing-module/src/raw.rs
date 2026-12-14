@@ -65,13 +65,14 @@ pub struct ShapeKinds {
 }
 
 impl ShapeKinds {
-    /// The kinds of the module: rect, ellipse, line, path, text, group.
+    /// The kinds of the module: rect, ellipse, diamond, line, path, text, group.
     #[must_use]
     pub fn standard(limits: DrawingLimits) -> Self {
         Self {
             factories: vec![
                 Box::new(crate::rect::RectFactory),
                 Box::new(crate::ellipse::EllipseFactory),
+                Box::new(crate::diamond::DiamondFactory),
                 Box::new(crate::line::SegmentFactory),
                 Box::new(crate::path::PathFactory),
                 Box::new(crate::label::TextFactory),
