@@ -64,4 +64,9 @@ These are the open items for this repo.
 - [ ] `fs-format-svg/src/numbers.rs` repeats the f64 to decimal rule of `fs-drawing-geometry/src/edge.rs`: one shared small crate or a public function of the adapter.
 - [ ] Cargo-deny source line for the craft-libs git source in `fs-tool-release` configs/deny.toml (landing separately); Windows job must show `fs-format-svg` green.
 
+- [ ] Before the first tag of the drawing module: the bounds of the SVG import (`data/limits.toml` of fs-format-svg) are a security bound without floors in code: add tighten-only floors, as the relay profile of the broadcast module has
+- [ ] Before the first tag of the drawing module: one path grammar for the edit commands and the import (craft's parser behind our trait), the own `path_data.rs` out of the path typed by a person
+- [ ] Export of person text with characters that are invalid in XML (control characters U+0000 to U+001F except tab, line feed and carriage return) gives an unreadable file: refuse or drop them with a left-out note, and add a test row
+- [ ] Before V1: full review of the SVG import with mutants (parser adapter on hostile input)
+
 Prepared with the help of an AI assistant (Claude).
