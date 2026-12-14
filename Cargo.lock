@@ -689,6 +689,7 @@ version = "0.0.1"
 dependencies = [
  "capnp",
  "capnp-rpc",
+ "fs-drawing-geometry",
  "fs-drawing-module",
  "fs-kernel-interfaces",
  "fs-kernel-module",

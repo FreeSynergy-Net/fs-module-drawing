@@ -43,7 +43,7 @@ proptest! {
         let mut index = RStarIndex::new();
         let mut model: Vec<Option<Bounds>> = Vec::new();
         for (n, s) in specs.iter().enumerate() {
-            index.put(id(n), bounds(*s));
+            index.put(id(n), bounds(*s)).unwrap();
             model.push(Some(bounds(*s)));
         }
         for (kind, i, shift_x, shift_y) in ops {
@@ -53,7 +53,7 @@ proptest! {
                 model[n] = None;
             } else {
                 let moved = bounds((shift_x, shift_y, 30, 5));
-                index.put(id(n), moved.clone());
+                index.put(id(n), moved.clone()).unwrap();
                 model[n] = Some(moved);
             }
         }
@@ -62,7 +62,7 @@ proptest! {
             let want: BTreeSet<ShapeId> = model.iter().enumerate()
                 .filter(|(_, b)| b.as_ref().is_some_and(|b| b.touches(&area)))
                 .map(|(n, _)| id(n)).collect();
-            let got: BTreeSet<ShapeId> = index.touching(&area).into_iter().collect();
+            let got: BTreeSet<ShapeId> = index.touching(&area).unwrap().into_iter().collect();
             prop_assert_eq!(got, want);
         }
         let live: BTreeSet<ShapeId> = model.iter().enumerate().filter(|(_, b)| b.is_some()).map(|(n, _)| id(n)).collect();
@@ -75,13 +75,16 @@ proptest! {
 fn an_empty_index_finds_nothing_and_a_put_replaces_the_old_box() {
     let mut index = RStarIndex::new();
     assert!(index.is_empty());
-    index.put(id(1), bounds((0, 0, 10, 10)));
-    index.put(id(1), bounds((100, 100, 10, 10)));
+    index.put(id(1), bounds((0, 0, 10, 10))).unwrap();
+    index.put(id(1), bounds((100, 100, 10, 10))).unwrap();
     assert_eq!(index.len(), 1);
     assert_eq!(
-        index.touching(&bounds((0, 0, 20, 20))),
+        index.touching(&bounds((0, 0, 20, 20))).unwrap(),
         Vec::<ShapeId>::new()
     );
-    assert_eq!(index.touching(&bounds((95, 95, 20, 20))), vec![id(1)]);
+    assert_eq!(
+        index.touching(&bounds((95, 95, 20, 20))).unwrap(),
+        vec![id(1)]
+    );
     assert_eq!(index.bounds_of(&id(1)), Some(&bounds((100, 100, 10, 10))));
 }

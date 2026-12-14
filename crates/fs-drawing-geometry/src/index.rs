@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 
-use fs_drawing_module::{Bounds, ShapeId};
+use fs_drawing_module::{Bounds, DrawingProblem, ShapeId};
 use rstar::{AABB, RTree, RTreeObject};
 
 use crate::edge::float;
@@ -14,13 +14,19 @@ use crate::edge::float;
 /// Which shapes lie in an area of the canvas.
 pub trait ShapeIndex {
     /// Puts a shape with its box in, replacing an earlier entry of the same id.
-    fn put(&mut self, id: ShapeId, bounds: Bounds);
+    ///
+    /// # Errors
+    /// [`DrawingProblem::NotANumber`] when a number of the box does not fit the engine's range (nothing is put).
+    fn put(&mut self, id: ShapeId, bounds: Bounds) -> Result<(), DrawingProblem>;
 
     /// Takes a shape out.
     fn take(&mut self, id: &ShapeId);
 
     /// The ids whose box touches `area`, in no fixed order.
-    fn touching(&self, area: &Bounds) -> Vec<ShapeId>;
+    ///
+    /// # Errors
+    /// [`DrawingProblem::NotANumber`] when a number of `area` does not fit the engine's range.
+    fn touching(&self, area: &Bounds) -> Result<Vec<ShapeId>, DrawingProblem>;
 
     /// Every id.
     fn all(&self) -> Vec<ShapeId>;
@@ -52,11 +58,11 @@ impl RTreeObject for Entry {
     }
 }
 
-fn area_of(b: &Bounds) -> [[f64; 2]; 2] {
-    [
-        [float(b.min().x()), float(b.min().y())],
-        [float(b.max().x()), float(b.max().y())],
-    ]
+fn area_of(b: &Bounds) -> Result<[[f64; 2]; 2], DrawingProblem> {
+    Ok([
+        [float(b.min().x())?, float(b.min().y())?],
+        [float(b.max().x())?, float(b.max().y())?],
+    ])
 }
 
 /// The index over an R-tree.
@@ -75,15 +81,17 @@ impl RStarIndex {
 }
 
 impl ShapeIndex for RStarIndex {
-    fn put(&mut self, id: ShapeId, bounds: Bounds) {
+    fn put(&mut self, id: ShapeId, bounds: Bounds) -> Result<(), DrawingProblem> {
+        let area = area_of(&bounds)?;
         self.take(&id);
         let entry = Entry {
-            area: area_of(&bounds),
+            area,
             id: id.clone(),
             bounds,
         };
         self.tree.insert(entry.clone());
         self.entries.insert(id, entry);
+        Ok(())
     }
 
     fn take(&mut self, id: &ShapeId) {
@@ -92,12 +100,13 @@ impl ShapeIndex for RStarIndex {
         }
     }
 
-    fn touching(&self, area: &Bounds) -> Vec<ShapeId> {
-        let [low, high] = area_of(area);
-        self.tree
+    fn touching(&self, area: &Bounds) -> Result<Vec<ShapeId>, DrawingProblem> {
+        let [low, high] = area_of(area)?;
+        Ok(self
+            .tree
             .locate_in_envelope_intersecting(AABB::from_corners(low, high))
             .map(|e| e.id.clone())
-            .collect()
+            .collect())
     }
 
     fn all(&self) -> Vec<ShapeId> {

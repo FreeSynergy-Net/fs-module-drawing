@@ -8,7 +8,7 @@ use serde::Deserialize;
 
 use crate::exact;
 use crate::words::unreadable;
-use crate::{DrawingProblem, SharedShape, shape::walk};
+use crate::{DrawingProblem, ShapeGeometry, SharedShape, shape::walk};
 
 const STANDARD: &str = include_str!("../data/limits.toml");
 
@@ -71,6 +71,28 @@ impl DrawingLimits {
         };
         if magnitude > farthest {
             return Err(DrawingProblem::CoordinateTooFar(number.to_string()));
+        }
+        Ok(())
+    }
+
+    /// Whether the boxes the engine finds around `shapes` lie within the farthest coordinate. This is the rule for what the
+    /// shapes do not list as numbers: a path keeps its numbers inside its text, so the engine reads the outline and the box is
+    /// checked (a number the engine cannot read is [`DrawingProblem::PathBad`] or [`DrawingProblem::NotANumber`]).
+    ///
+    /// # Errors
+    /// [`DrawingProblem::CoordinateTooFar`], or what the engine refuses of an outline.
+    pub fn admit_geometry(
+        &self,
+        engine: &dyn ShapeGeometry,
+        shapes: &[SharedShape],
+    ) -> Result<(), DrawingProblem> {
+        for shape in shapes {
+            if let Some(found) = engine.bounds(shape.as_ref())? {
+                for corner in [found.min(), found.max()] {
+                    self.admit_number(corner.x())?;
+                    self.admit_number(corner.y())?;
+                }
+            }
         }
         Ok(())
     }

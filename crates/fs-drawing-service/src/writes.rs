@@ -6,7 +6,8 @@
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
-use fs_drawing_module::{CanvasSize, DrawingEdit, DrawingName, Drawings};
+use fs_drawing_geometry::CraftGeometry;
+use fs_drawing_module::{CanvasSize, DrawingEdit, DrawingName, Drawings, SharedShape};
 use fs_kernel_interfaces::module::kinds;
 use fs_kernel_interfaces::module::{Applied, Invocation, Refusal};
 
@@ -21,6 +22,15 @@ use crate::revision::revision_of;
 const WRITTEN_IN: &str = "en";
 
 impl<R: Drawings + 'static> DrawingCore<R> {
+    /// The outline of every shape (a path above all) must be read by the engine and lie within the farthest coordinate; this
+    /// runs before anything is written.
+    fn admit_outlines(&self, shapes: &[SharedShape]) -> Result<(), Refusal> {
+        self.kinds
+            .limits()
+            .admit_geometry(&CraftGeometry, shapes)
+            .map_err(|e| refusal_of(&e))
+    }
+
     pub(crate) async fn create(&self, c: &Invocation) -> Result<Applied, Refusal> {
         let got = collect(&c.args, &CREATE_ARGS)?;
         if c.record.as_deref().is_some_and(|r| !r.is_empty()) {
@@ -38,6 +48,7 @@ impl<R: Drawings + 'static> DrawingCore<R> {
             .kinds
             .read(got.get("shapes").map_or("", String::as_str))
             .map_err(|e| refusal_of(&e))?;
+        self.admit_outlines(&shapes)?;
         let made = self
             .drawings
             .create(name, canvas, shapes)
@@ -73,7 +84,9 @@ impl<R: Drawings + 'static> DrawingCore<R> {
             _ => return Err(bad("width", "and height are given together or not at all")),
         }
         if let Some(shapes) = got.get("shapes") {
-            change.shapes = Some(self.kinds.read(shapes).map_err(|e| refusal_of(&e))?);
+            let shapes = self.kinds.read(shapes).map_err(|e| refusal_of(&e))?;
+            self.admit_outlines(&shapes)?;
+            change.shapes = Some(shapes);
         }
         if change.name.is_none() && change.canvas.is_none() && change.shapes.is_none() {
             return Err(bad(&c.command, "names nothing to change"));

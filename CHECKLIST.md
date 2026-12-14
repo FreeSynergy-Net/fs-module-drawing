@@ -43,7 +43,7 @@ These are the open items for this repo.
 - [ ] Not moved from the legacy geometry: align and distribute (editor commands of the D2 slice, as moves with exact numbers), rotation (a shape has no angle here); the legacy editor commands `repo/editor/*` (add, props, transform, tree, undo, copy) are the list of what D2 needs, rebuilt over the Shape objects, not moved.
 - [ ] Hit and box of a `text` shape need font metrics (the style layer); today a text has no box and is never hit.
 - [ ] The own JSON format of fs-draw (`format/`) is DROPPED (storage is AS2); there is no import of old boards; the legacy program stays usable for whoever has them.
-- [ ] The shape numbers of a `path` are not checked against the farthest coordinate (they live inside the path text); the adapter could check the box of every outline.
+- [x] The numbers of a `path` are checked: `drawing.create` and `drawing.edit` let the engine read every outline (kurbo, `DrawingLimits::admit_geometry`) and refuse a box beyond the farthest coordinate, or an outline the engine cannot read, before any write (2026-12-14, MB-6 fix M1). Open: the same check inside the stores (a caller of the port other than the service), because the engine is an unpublished crate the stores do not depend on.
 - [ ] The name of a drawing is written in `en` by `drawing.create/edit` until the reader's language chain comes from the connection; an edit of the name replaces all languages.
 
 - [ ] Windows build of the geometry adapter (the crate `fs-drawing-geometry` with the git dependency craft-geom): not tried on a Windows target yet; the `windows` check job must show it green before any release (a red Windows job is fixed, never switched off)

@@ -234,3 +234,71 @@ async fn bad_input_is_refused_and_nothing_is_made() {
         );
     });
 }
+
+fn one_path(data: &str) -> String {
+    format!("[[shape]]\nkind = \"path\"\nid = \"p\"\nstyle = \"stroke.default\"\nd = \"{data}\"\n")
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_path_beyond_the_farthest_coordinate_or_a_malformed_one_is_refused_before_any_write() {
+    connected!(s, {
+        let far = one_path("M 0 0 L 2000000000000000 5");
+        let curved = one_path("M 0 0 C 1 1 2 2 -1000000000000001 5");
+        let broken = one_path("M 0 0 L x y");
+        let exponent = one_path("M 0 0 L 1e400 5");
+        for (what, shapes) in [
+            ("far", far),
+            ("curved", curved),
+            ("broken", broken),
+            ("exponent", exponent),
+        ] {
+            let said = invoke(
+                s,
+                "drawing.create",
+                "",
+                &[
+                    ("name", "P"),
+                    ("width", "10"),
+                    ("height", "10"),
+                    ("shapes", &shapes),
+                ],
+                "",
+            )
+            .await;
+            assert!(
+                said.failed && said.kind == "form-source-rejected",
+                "{what}: {said:?}"
+            );
+        }
+        // the same on an edit: the drawing stays at its revision
+        let edit = invoke(
+            s,
+            "drawing.edit",
+            HOUSE,
+            &[("shapes", &one_path("M 0 0 L 2000000000000000 5"))],
+            "1",
+        )
+        .await;
+        assert!(
+            edit.failed && edit.kind == "form-source-rejected",
+            "{edit:?}"
+        );
+        let still = page_with(s, RECORD, HOUSE, "", 0).await.unwrap();
+        assert_eq!(still.rows[0].3, "1");
+        // a path inside the limit is taken
+        let fine = invoke(
+            s,
+            "drawing.create",
+            "",
+            &[
+                ("name", "P"),
+                ("width", "10"),
+                ("height", "10"),
+                ("shapes", &one_path("M 0 0 L 5 5")),
+            ],
+            "",
+        )
+        .await;
+        assert!(!fine.failed, "{fine:?}");
+    });
+}
