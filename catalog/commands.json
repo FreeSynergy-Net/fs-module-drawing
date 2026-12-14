@@ -1,0 +1,80 @@
+{
+  "module": "drawing",
+  "version": "0.0.1",
+  "contract": "drawing",
+  "contract_version": "0.1.0",
+  "scope": "own-contract",
+  "form_source_level": 1,
+  "requires": [
+    {
+      "module": "person",
+      "required": true,
+      "at_least": "0.7.0"
+    }
+  ],
+  "commands": [
+    {
+      "capability": "drawing.list",
+      "object": "Drawing",
+      "activity": "Read",
+      "call": "FormSource.invoke",
+      "label": "drawing.cmd.list",
+      "access": "read",
+      "params": [
+        {
+          "path": "cursor",
+          "type": "text",
+          "label": "drawing.param.cursor",
+          "hint": "drawing.hint.cursor",
+          "order": 1
+        },
+        {
+          "path": "limit",
+          "type": "number",
+          "label": "drawing.param.limit",
+          "hint": "drawing.hint.limit",
+          "order": 2,
+          "min": 1,
+          "max": 500
+        }
+      ],
+      "help": {
+        "topic": "drawing-list",
+        "text": {
+          "en": "List drawings, one page at a time, in the order they are kept. Optional: cursor (the next page) and limit. The answer is drawing-list:<n> for the drawings of the page, with :more when another page follows, and the cursor in the record. The drawings themselves are the rows of the form rows.",
+          "de": "Listet Zeichnungen seitenweise auf, in der Reihenfolge, in der sie gehalten werden. Wahlweise: cursor (naechste Seite) und limit. Die Antwort ist drawing-list:<n> fuer die Zeichnungen der Seite, mit :more, wenn eine weitere Seite folgt, und dem Cursor im Datensatz. Die Zeichnungen selbst sind die Zeilen der Form rows."
+        }
+      }
+    },
+    {
+      "capability": "drawing.get",
+      "object": "Drawing",
+      "activity": "Read",
+      "call": "FormSource.invoke",
+      "label": "drawing.cmd.get",
+      "access": "read",
+      "one_of": [
+        [
+          "id",
+          "record"
+        ]
+      ],
+      "params": [
+        {
+          "path": "id",
+          "type": "text",
+          "label": "drawing.param.id",
+          "hint": "drawing.hint.id",
+          "order": 1
+        }
+      ],
+      "help": {
+        "topic": "drawing-get",
+        "text": {
+          "en": "Look up one drawing by its id. The answer is its record and the word drawing-found; the whole drawing (name, canvas size and every shape as a row) is the form single-record with the id as scope. An unknown id is refused with unknown-record. Nothing is changed.",
+          "de": "Sucht eine Zeichnung ueber ihre Id. Die Antwort ist ihr Datensatz und das Wort drawing-found; die ganze Zeichnung (Name, Groesse der Zeichenflaeche und jede Form als Zeile) ist die Form single-record mit der Id als Bereich. Eine unbekannte Id wird mit unknown-record abgelehnt. Es wird nichts geaendert."
+        }
+      }
+    }
+  ]
+}

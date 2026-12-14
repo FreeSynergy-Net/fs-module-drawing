@@ -1,0 +1,74 @@
+//! The shape `line`.
+//!
+//! Pattern: Strategy (one kind of shape behind the trait `Shape`) - a straight line from one point to another.
+
+use std::sync::Arc;
+
+use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
+use crate::shape::styled;
+use crate::{DrawingProblem, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary};
+
+/// A straight line.
+#[derive(Clone, Debug)]
+pub struct Segment {
+    id: ShapeId,
+    style: StyleName,
+    from: Point,
+    to: Point,
+}
+
+impl Segment {
+    /// The word of the kind.
+    pub const KIND: ShapeKind = ShapeKind::named("line");
+
+    /// A line from `from` to `to`.
+    #[must_use]
+    pub fn new(id: ShapeId, style: StyleName, from: Point, to: Point) -> Self {
+        Self {
+            id,
+            style,
+            from,
+            to,
+        }
+    }
+}
+
+impl Shape for Segment {
+    fn id(&self) -> &ShapeId {
+        &self.id
+    }
+
+    fn kind(&self) -> ShapeKind {
+        Self::KIND
+    }
+
+    fn style(&self) -> Option<&StyleName> {
+        Some(&self.style)
+    }
+
+    fn summary(&self) -> Summary {
+        Summary::of(format!(
+            "from {} to {}{}",
+            self.from,
+            self.to,
+            styled(self.style())
+        ))
+    }
+}
+
+pub(crate) struct SegmentFactory;
+
+impl ShapeFactory for SegmentFactory {
+    fn word(&self) -> &'static str {
+        Segment::KIND.word()
+    }
+
+    fn build(&self, raw: &RawShape, _: &ShapeKinds) -> Result<SharedShape, DrawingProblem> {
+        Ok(Arc::new(Segment::new(
+            ShapeId::parse(&raw.id)?,
+            raw.styled()?,
+            Point::read(raw.need("x1")?, raw.need("y1")?)?,
+            Point::read(raw.need("x2")?, raw.need("y2")?)?,
+        )))
+    }
+}

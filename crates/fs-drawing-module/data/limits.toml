@@ -1,0 +1,7 @@
+# The rules a drawing must keep (data, replaceable by a settings profile; nothing picks its own profile).
+# Most shapes in one drawing, counting the shapes inside groups.
+max_shapes = 500
+# Deepest nesting of groups (a shape on the drawing itself is depth 1).
+max_depth = 8
+# Longest path data of one path shape, in characters.
+max_path_length = 4096

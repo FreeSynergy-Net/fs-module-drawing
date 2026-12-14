@@ -1,0 +1,76 @@
+//! The shape `rect`.
+//!
+//! Pattern: Strategy (one kind of shape behind the trait `Shape`) - a rectangle by its top-left corner and its extent.
+
+use std::sync::Arc;
+
+use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
+use crate::shape::styled;
+use crate::{
+    DrawingProblem, Extent, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary,
+};
+
+/// A rectangle.
+#[derive(Clone, Debug)]
+pub struct Rect {
+    id: ShapeId,
+    style: StyleName,
+    origin: Point,
+    extent: Extent,
+}
+
+impl Rect {
+    /// The word of the kind.
+    pub const KIND: ShapeKind = ShapeKind::named("rect");
+
+    /// A rectangle.
+    #[must_use]
+    pub fn new(id: ShapeId, style: StyleName, origin: Point, extent: Extent) -> Self {
+        Self {
+            id,
+            style,
+            origin,
+            extent,
+        }
+    }
+}
+
+impl Shape for Rect {
+    fn id(&self) -> &ShapeId {
+        &self.id
+    }
+
+    fn kind(&self) -> ShapeKind {
+        Self::KIND
+    }
+
+    fn style(&self) -> Option<&StyleName> {
+        Some(&self.style)
+    }
+
+    fn summary(&self) -> Summary {
+        Summary::of(format!(
+            "at {} size {}{}",
+            self.origin,
+            self.extent,
+            styled(self.style())
+        ))
+    }
+}
+
+pub(crate) struct RectFactory;
+
+impl ShapeFactory for RectFactory {
+    fn word(&self) -> &'static str {
+        Rect::KIND.word()
+    }
+
+    fn build(&self, raw: &RawShape, _: &ShapeKinds) -> Result<SharedShape, DrawingProblem> {
+        Ok(Arc::new(Rect::new(
+            ShapeId::parse(&raw.id)?,
+            raw.styled()?,
+            Point::read(raw.need("x")?, raw.need("y")?)?,
+            Extent::read(raw.need("width")?, raw.need("height")?)?,
+        )))
+    }
+}

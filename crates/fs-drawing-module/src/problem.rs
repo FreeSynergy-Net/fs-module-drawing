@@ -1,0 +1,75 @@
+//! Why the module refuses a call or a value.
+//!
+//! Pattern: Value Object (a closed set of refusals, each with what the caller needs to say it).
+
+use std::fmt;
+
+use fs_kernel_types::TypeProblem;
+
+use crate::DrawingId;
+
+/// A call or a value the module does not take.
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
+pub enum DrawingProblem {
+    /// No drawing has this id.
+    NotFound(DrawingId),
+    /// A name (of a drawing) is empty.
+    NameEmpty,
+    /// A canvas or a shape extent whose width or height is zero, negative or no number.
+    ExtentNotPositive,
+    /// A coordinate that is no exact decimal number.
+    NotANumber(String),
+    /// A style name that is not a dotted lower-case name (a raw colour is refused here).
+    StyleNameBad(String),
+    /// A shape id that is empty or has blanks.
+    ShapeIdBad,
+    /// Two shapes of one drawing have this id.
+    ShapeIdTwice(String),
+    /// Path data that is empty, too long or not made of path commands and numbers.
+    PathBad(String),
+    /// More shapes than the rules of the module allow.
+    TooManyShapes,
+    /// Groups nested deeper than the rules of the module allow.
+    TooDeep,
+    /// The word names no kind of shape.
+    ShapeKindUnknown(String),
+    /// A shape lacks a value its kind needs.
+    ShapeFieldMissing(String),
+    /// A value that is of the wrong form (a language tag, a text).
+    Type(TypeProblem),
+    /// Data (the limits or the samples) that cannot be read; the text says where.
+    Data(String),
+    /// The store itself failed; nothing was changed.
+    Unavailable(String),
+}
+
+impl From<TypeProblem> for DrawingProblem {
+    fn from(why: TypeProblem) -> Self {
+        Self::Type(why)
+    }
+}
+
+impl fmt::Display for DrawingProblem {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::NotFound(id) => write!(f, "no drawing {id}"),
+            Self::NameEmpty => f.write_str("the name is empty"),
+            Self::ExtentNotPositive => f.write_str("a width and a height must be above zero"),
+            Self::NotANumber(t) => write!(f, "\"{t}\" is no exact number"),
+            Self::StyleNameBad(t) => write!(f, "\"{t}\" is no style name (like stroke.default)"),
+            Self::ShapeIdBad => f.write_str("a shape id must be one word without blanks"),
+            Self::ShapeIdTwice(id) => write!(f, "the shape id {id} is used twice"),
+            Self::PathBad(why) => write!(f, "the path data is not valid: {why}"),
+            Self::TooManyShapes => f.write_str("the drawing has more shapes than allowed"),
+            Self::TooDeep => f.write_str("the groups are nested deeper than allowed"),
+            Self::ShapeKindUnknown(k) => write!(f, "no shape kind \"{k}\""),
+            Self::ShapeFieldMissing(n) => write!(f, "the shape needs \"{n}\""),
+            Self::Type(why) => write!(f, "{why:?}"),
+            Self::Data(why) => write!(f, "the data cannot be read: {why}"),
+            Self::Unavailable(why) => write!(f, "the store failed: {why}"),
+        }
+    }
+}
+
+impl std::error::Error for DrawingProblem {}

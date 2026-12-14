@@ -1,0 +1,39 @@
+[
+  {
+    "name": "rows",
+    "version": "1.0.0",
+    "type": "Drawing",
+    "map": {
+      "items": "Drawing",
+      "label": "name",
+      "columns": [
+        "shapes"
+      ]
+    },
+    "fields": {
+      "name": "text",
+      "shapes": "number"
+    }
+  },
+  {
+    "name": "single-record",
+    "version": "1.2.0",
+    "type": "Drawing",
+    "map": {
+      "item": "Drawing",
+      "label": "name",
+      "fields": [
+        "size",
+        "shapes",
+        "shape"
+      ],
+      "actions": []
+    },
+    "fields": {
+      "name": "text",
+      "size": "text",
+      "shapes": "number",
+      "shape": "text"
+    }
+  }
+]

@@ -1,0 +1,61 @@
+# Sample drawings (import data, TOML). English with German variants.
+# Every number is an exact decimal written as text. A style is only a NAME of the style layer (stroke.default, fill.accent, font.body):
+# no colour and no font file is written here. A group lists its shapes under `children`.
+# Licence of the samples: written for FreeSynergy, CC0 1.0 (public domain dedication).
+
+[[drawing]]
+id = "drawing-house"
+name = { en = "House", de = "Haus" }
+width = "200"
+height = "160"
+shapes = [
+  { kind = "rect", id = "house-body", style = "fill.surface", x = "40", y = "70", width = "120", height = "80" },
+  { kind = "line", id = "house-roof-left", style = "stroke.thick", x1 = "30", y1 = "70", x2 = "100", y2 = "20" },
+  { kind = "line", id = "house-roof-right", style = "stroke.thick", x1 = "100", y1 = "20", x2 = "170", y2 = "70" },
+  { kind = "rect", id = "house-door", style = "fill.accent", x = "88.5", y = "100", width = "24", height = "50" },
+]
+
+[[drawing]]
+id = "drawing-traffic-light"
+name = { en = "Traffic light", de = "Ampel" }
+width = "100"
+height = "220"
+shapes = [
+  { kind = "rect", id = "light-frame", style = "fill.surface", x = "20", y = "10", width = "60", height = "180" },
+  { kind = "ellipse", id = "light-red", style = "fill.signal-red", cx = "50", cy = "45", rx = "20", ry = "20" },
+  { kind = "ellipse", id = "light-amber", style = "fill.signal-amber", cx = "50", cy = "100", rx = "20", ry = "20" },
+  { kind = "ellipse", id = "light-green", style = "fill.signal-green", cx = "50", cy = "155", rx = "20", ry = "20" },
+]
+
+[[drawing]]
+id = "drawing-flowchart"
+name = { en = "Flowchart", de = "Ablaufdiagramm" }
+width = "300"
+height = "240"
+shapes = [
+  { kind = "rect", id = "flow-start", style = "stroke.default", x = "100", y = "10", width = "100", height = "40" },
+  { kind = "text", id = "flow-start-label", style = "stroke.default", font = "font.body", x = "120", y = "35", text = { en = "Start", de = "Start" } },
+  { kind = "line", id = "flow-arrow-1", style = "stroke.default", x1 = "150", y1 = "50", x2 = "150", y2 = "90" },
+  { kind = "rect", id = "flow-step", style = "stroke.default", x = "100", y = "90", width = "100", height = "40" },
+  { kind = "text", id = "flow-step-label", style = "stroke.default", font = "font.body", x = "118", y = "115", text = { en = "Do the work", de = "Arbeit tun" } },
+  { kind = "line", id = "flow-arrow-2", style = "stroke.default", x1 = "150", y1 = "130", x2 = "150", y2 = "170" },
+  { kind = "rect", id = "flow-end", style = "stroke.default", x = "100", y = "170", width = "100", height = "40" },
+  { kind = "text", id = "flow-end-label", style = "stroke.default", font = "font.body", x = "130", y = "195", text = { en = "Done", de = "Fertig" } },
+]
+
+[[drawing]]
+id = "drawing-logo"
+name = { en = "Grouped logo", de = "Gruppiertes Logo" }
+width = "120"
+height = "120"
+shapes = [
+  { kind = "group", id = "logo-mark", style = "stroke.default", children = [
+    { kind = "ellipse", id = "logo-disc", style = "fill.accent", cx = "60", cy = "50", rx = "40", ry = "40" },
+    { kind = "path", id = "logo-wave", style = "stroke.thick", d = "M 25 55 C 40 30, 55 80, 70 55 S 95 40, 100 55" },
+    { kind = "group", id = "logo-dots", children = [
+      { kind = "ellipse", id = "logo-dot-left", style = "fill.surface", cx = "45", cy = "35", rx = "3", ry = "3" },
+      { kind = "ellipse", id = "logo-dot-right", style = "fill.surface", cx = "75", cy = "35", rx = "3", ry = "3" },
+    ] },
+  ] },
+  { kind = "text", id = "logo-name", style = "stroke.default", font = "font.heading", x = "30", y = "112", text = { en = "Sample", de = "Beispiel" } },
+]

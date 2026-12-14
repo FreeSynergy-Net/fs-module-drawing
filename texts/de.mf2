@@ -1,0 +1,15 @@
+# Worte des Zeichnungs-Moduls (Unicode MessageFormat 2). Ein Eintrag je Beschriftung von catalog/commands.json.
+# Quelle der Wahrheit; `fs-release pack-texts` packt sie.
+drawing = Zeichnung
+drawing.name = Name
+drawing.size = Groesse der Zeichenflaeche
+drawing.shapes = Formen
+drawing.shape = Form
+drawing.cmd.list = Zeichnungen auflisten
+drawing.cmd.get = Zeichnung oeffnen
+drawing.param.id = Zeichnung
+drawing.param.cursor = Naechste Seite
+drawing.param.limit = Wie viele
+drawing.hint.id = Die Id der Zeichnung
+drawing.hint.cursor = Der Cursor, den die Seite davor gab
+drawing.hint.limit = Hoechstens so viele Zeichnungen auf der Seite

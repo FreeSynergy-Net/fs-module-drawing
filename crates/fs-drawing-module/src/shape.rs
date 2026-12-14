@@ -1,0 +1,114 @@
+//! The one trait of everything on a drawing: `Shape`.
+//!
+//! Pattern: Composite (a group is a shape that holds shapes) with Strategy (each kind of shape is an object behind this trait: it says
+//! what it is, how it summarises itself and what it contains; nobody outside matches over kinds). A new kind is a new object and a new
+//! factory entry in [`crate::ShapeKinds`]; no existing file changes.
+
+use std::fmt;
+use std::sync::Arc;
+
+use crate::{ShapeId, StyleName};
+
+/// The word of a kind of shape (`rect`, `group`): what a form shows in its kind column and what the data names.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ShapeKind(&'static str);
+
+impl ShapeKind {
+    /// The kind of this word. Only a kind of shape makes one, with its own word.
+    #[must_use]
+    pub const fn named(word: &'static str) -> Self {
+        Self(word)
+    }
+
+    /// The word.
+    #[must_use]
+    pub fn word(self) -> &'static str {
+        self.0
+    }
+}
+
+impl fmt::Display for ShapeKind {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.0)
+    }
+}
+
+/// A short line saying what a shape is (its numbers and its style), made by the shape itself.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Summary(String);
+
+impl Summary {
+    /// A summary made by a shape.
+    #[must_use]
+    pub fn of(text: String) -> Self {
+        Self(text)
+    }
+
+    /// The summary as text.
+    #[must_use]
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+}
+
+impl fmt::Display for Summary {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+/// A shape on a drawing (shared, so a drawing is cheap to hand out).
+pub type SharedShape = Arc<dyn Shape>;
+
+/// Everything that can be on a drawing.
+pub trait Shape: fmt::Debug + Send + Sync {
+    /// The stable id.
+    fn id(&self) -> &ShapeId;
+
+    /// What kind of shape it is.
+    fn kind(&self) -> ShapeKind;
+
+    /// The style it is drawn in, by name (a group may have none and leave it to its children).
+    fn style(&self) -> Option<&StyleName>;
+
+    /// Its numbers and style in one line (exact decimals as text).
+    fn summary(&self) -> Summary;
+
+    /// The shapes inside (only a group has some).
+    fn children(&self) -> &[SharedShape] {
+        &[]
+    }
+
+    /// How many shapes this one is, itself and everything inside.
+    fn count(&self) -> usize {
+        1 + self.children().iter().map(|c| c.count()).sum::<usize>()
+    }
+
+    /// How deep it nests: 1 for a shape without children.
+    fn depth(&self) -> usize {
+        1 + self.children().iter().map(|c| c.depth()).max().unwrap_or(0)
+    }
+
+    /// Whether `other` is the same shape with the same content (kind, id, style, numbers, children).
+    fn same_as(&self, other: &dyn Shape) -> bool {
+        let (mine, theirs) = (self.children(), other.children());
+        self.id() == other.id()
+            && self.kind() == other.kind()
+            && self.style() == other.style()
+            && self.summary() == other.summary()
+            && mine.len() == theirs.len()
+            && mine.iter().zip(theirs).all(|(a, b)| a.same_as(b.as_ref()))
+    }
+}
+
+/// Calls `seen` for `shape` and every shape inside it, in drawing order (parents before their children).
+pub fn walk(shape: &dyn Shape, seen: &mut dyn FnMut(&dyn Shape)) {
+    seen(shape);
+    for child in shape.children() {
+        walk(child.as_ref(), seen);
+    }
+}
+
+pub(crate) fn styled(style: Option<&StyleName>) -> String {
+    style.map_or_else(String::new, |s| format!(" style {s}"))
+}

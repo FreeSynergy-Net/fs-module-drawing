@@ -1,0 +1,15 @@
+# Words of the drawing module (Unicode MessageFormat 2). One entry per label of catalog/commands.json.
+# Source of truth; `fs-release pack-texts` packs it.
+drawing = Drawing
+drawing.name = Name
+drawing.size = Canvas size
+drawing.shapes = Shapes
+drawing.shape = Shape
+drawing.cmd.list = List drawings
+drawing.cmd.get = Open drawing
+drawing.param.id = Drawing
+drawing.param.cursor = Next page
+drawing.param.limit = How many
+drawing.hint.id = The id of the drawing
+drawing.hint.cursor = The cursor the page before gave
+drawing.hint.limit = At most this many drawings on the page
