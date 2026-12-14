@@ -1,6 +1,6 @@
 //! Behaviour cases of the legacy geometry tests, as cases of the engine over exact shapes.
 //!
-//! Moved from fs-draw c4ec0c13 (tag v0.0.2), as adapted cases: tests/coord_limits.rs
+//! Moved from fs-draw c4ec0c13 (tag v0.0.2), as adapted cases: ``tests/coord_limits.rs``
 //! `nothing_near_the_limits_freezes_vanishes_or_breaks_export` and `coordinates_beyond_1e15_are_refused_everywhere` (the box of a
 //! path against the farthest coordinate), tests/floats.rs `floats_come_back_bit_for_bit_after_a_reload` (the digits of a box),
 //! tests/limits.rs `arithmetic_that_leaves_float64_is_refused_not_stored` (a number the engine cannot hold is refused, never
@@ -12,7 +12,7 @@
 use fs_drawing_geometry::CraftGeometry;
 use fs_drawing_module::{
     Diamond, DrawingLimits, DrawingProblem, Ellipse, Extent, Group, PathData, Point, Reach, Rect,
-    Shape, ShapeGeometry, ShapeId, SharedShape, StyleName,
+    ShapeGeometry, ShapeId, SharedShape, StyleName,
 };
 use proptest::prelude::*;
 use std::sync::Arc;
