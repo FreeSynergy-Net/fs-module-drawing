@@ -4,13 +4,13 @@ Idea: module-drawing = the kind Drawing (a CreativeWork, vector-2d); a board is 
 
 These are the open items for this repo.
 
-- [ ] MB-6: MOVE the core code of fs-draw (legacy repo /srv/FreeSynergy/fs-draw: crates fs-draw-core model, merge, geometry, spatial, svg, validate, repo) into this module (code and tests move, history named in the commits; fs-draw is re-made as a pure description). Not done in D1: slice D1 (2026-12-14) built the new kind and shape objects from the cut, without moving legacy code; the move must map the legacy model onto the `Shape` objects and keep the per-property merge.
+- [ ] MB-6: MOVE the core code of fs-draw (legacy repo /srv/FreeSynergy/fs-draw, tag v0.0.2 = c4ec0c13; main fe521c79 has the same core) into this module. STAGE 1 is on branch `unreviewed/mb6-core-move` (rules, diamond, fs-drawing-geometry, fs-drawing-store, create/edit); open until it has landed, the cards below are stage 1 leftovers and stage 2. fs-draw is re-made as a pure description after stage 2.
 - [x] licence files like the sibling repos (2026-12-14)
 
 ## Open after slice D1
 
-- [ ] Editing: `drawing.create` / `drawing.edit` (with the expected revision) and merge per property (two people edit one drawing); D1 lists and opens only.
-- [ ] Store over fs-objects (crate `fs-drawing-store`, a second implementation of the port `Drawings`, run by the conformance kit); the service runs on the memory store seeded with the samples until then.
+- [x] Editing: `drawing.create` / `drawing.edit` (with the expected revision) (2026-12-14, MB-6 stage 1; on the branch until it lands). Merge per property is the next card.
+- [x] Store over fs-objects (crate `fs-drawing-store`, a second implementation of the port `Drawings`, run by the kit rows that start from `create`) (2026-12-14, MB-6 stage 1).
 - [ ] SVG import and export (`fs-format-svg`; ArtCraft adapter AC-2 as an UNPUBLISHED member inside this repo, behind our traits, cut CUT-artcraft-adapters).
 - [ ] Thumbnails and a renderer (a shape list to pixels is not done here; the canvas draws).
 - [ ] The canvas component (`fs-components-canvas`, WD4) that draws the shapes of a drawing; D1 shows the shapes as read-only rows only.
@@ -27,7 +27,23 @@ These are the open items for this repo.
 - [ ] The draft `schema/whiteboard.capnp` (no consumers; own shapes and hex colours) is superseded by this module: retire it
 - [ ] Fixed source id `drawing.sample` for `data/samples.toml` (as `recipe.sample`), so the program fs-draw points to the samples instead of owning a copy
 
-- [ ] Shape kind `diamond`: the old whiteboard schema had it and this module does not (it has rect, ellipse, line, path, text, group); add it as a new shape object, or as data if the shape set becomes data
+- [x] (2026-12-14, MB-6 stage 1) Shape kind `diamond`: the old whiteboard schema had it and this module does not (it has rect, ellipse, line, path, text, group); add it as a new shape object, or as data if the shape set becomes data
 - [ ] Take what the old drawing engine needs from the media kinds contract once fs-kernel-types has them: the SVG export is a `vector-2d` media variant of a Drawing (a `Depiction` holding a `MediaRef`), never bytes or a path in the drawing itself
+
+## MB-6 stage 1 leftovers and stage 2 (cards, 2026-12-14)
+
+- [ ] The service still runs on the memory store: compose it over `ObjectDrawings` (a database path in the service start, the owner as `By`), then the sample drawings are imported once into the store; the kit seed (fixed ids) needs a variant for stores that make their own ids.
+- [ ] K1 rest: the own SVG path parser and checks in `path_data.rs` move into the adapter (`fs-drawing-geometry` reads the outline with kurbo `BezPath::from_svg` already); and the DEV-ONLY rev of craft-geom (`091f0173`, unpublished adapter, `publish = false`) is bumped by the foreign-pin-bump workflow step; the Windows build of the adapter is not tried yet (no Windows target on the build machine): the `windows` CI job must show it.
+- [ ] Newer heads exist than the pins of this repo (fs-kernel-interfaces next/0.7.0 efbf385b, fs-kernel-rpc next/0.7.0 af3f8d47, fs-kernel-types main 8f25e487 is current): take them together with the sibling repos in one step.
+- [ ] Merge reference: the legacy per-property merge, the unit clocks (`merge/`, `doc/`, `clock.rs`) stay in fs-draw ONLY as a reference for test cases; live concurrent editing is Loro + iroh behind a trait (decided, artcraft-gap-table), until then one writer with `expect`. `order.rs` is not moved: element order is fs-lib-rank.
+- [ ] Board (card for fs-module-board): the legacy Board/Page/Connector/Anchor model and the page and cycle rules of `reading/` belong to the board module. The legacy Anchor becomes a field or extension of the EXISTING board connector (no second connector object); the geometry of the arrow stays in drawing; pages are a new board concept, decided there.
+- [ ] Stage 2: SVG import and export as the format kind `fs-format-svg` (AC-2, from the legacy `svg/` writer only as a reference for test cases; the unpublished adapter lives in this repo).
+- [ ] Stage 2: media kinds (Depiction, MediaRef, `vector-2d` export) after fs-kernel-types 0.1.13.
+- [ ] Inside `fs-drawing-geometry` numbers are f64 (craft-geom, the rstar index): they never cross the crate edge, but a hit or a box is only as exact as f64 (the result is turned back to the shortest exact decimal). Check once whether an exact engine is needed for very large coordinates (limit today +-1e15).
+- [ ] Not moved from the legacy geometry: align and distribute (editor commands of the D2 slice, as moves with exact numbers), rotation (a shape has no angle here); the legacy editor commands `repo/editor/*` (add, props, transform, tree, undo, copy) are the list of what D2 needs, rebuilt over the Shape objects, not moved.
+- [ ] Hit and box of a `text` shape need font metrics (the style layer); today a text has no box and is never hit.
+- [ ] The own JSON format of fs-draw (`format/`) is DROPPED (storage is AS2); there is no import of old boards; the legacy program stays usable for whoever has them.
+- [ ] The shape numbers of a `path` are not checked against the farthest coordinate (they live inside the path text); the adapter could check the box of every outline.
+- [ ] The name of a drawing is written in `en` by `drawing.create/edit` until the reader's language chain comes from the connection; an edit of the name replaces all languages.
 
 Prepared with the help of an AI assistant (Claude).
