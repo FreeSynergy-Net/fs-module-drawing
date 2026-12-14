@@ -105,13 +105,11 @@ async fn nothing_over_the_rules_is_written() {
         refused.err(),
         Some(DrawingProblem::ShapeIdTwice(_))
     ));
-    assert!(
-        objects
-            .query(&Query::new().of_type("Drawing"))
-            .await
-            .unwrap()
-            .is_empty()
-    );
+    let left = objects
+        .query(&Query::new().of_type("Drawing"))
+        .await
+        .unwrap();
+    assert_eq!(left.len(), 0);
 }
 
 // The kit seeds a store with drawings that have ids of their own; an object store makes its own ids, so it runs the rows that
