@@ -75,6 +75,121 @@
           "de": "Sucht eine Zeichnung ueber ihre Id. Die Antwort ist ihr Datensatz und das Wort drawing-found; die ganze Zeichnung (Name, Groesse der Zeichenflaeche und jede Form als Zeile) ist die Form single-record mit der Id als Bereich. Eine unbekannte Id wird mit unknown-record abgelehnt. Es wird nichts geaendert."
         }
       }
+    },
+    {
+      "capability": "drawing.create",
+      "object": "Drawing",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "label": "drawing.cmd.create",
+      "access": "write",
+      "params": [
+        {
+          "path": "name",
+          "type": "text",
+          "label": "drawing.name",
+          "hint": "drawing.hint.name",
+          "order": 1,
+          "required": true,
+          "group": "drawing.group.basic"
+        },
+        {
+          "path": "width",
+          "type": "text",
+          "label": "drawing.param.width",
+          "hint": "drawing.hint.width",
+          "order": 2,
+          "required": true,
+          "group": "drawing.group.basic"
+        },
+        {
+          "path": "height",
+          "type": "text",
+          "label": "drawing.param.height",
+          "hint": "drawing.hint.height",
+          "order": 3,
+          "required": true,
+          "group": "drawing.group.basic"
+        },
+        {
+          "path": "shapes",
+          "type": "multiline",
+          "label": "drawing.shapes",
+          "hint": "drawing.hint.shapes",
+          "order": 4,
+          "group": "drawing.group.shapes"
+        }
+      ],
+      "help": {
+        "topic": "drawing-create",
+        "text": {
+          "en": "Create a drawing: a name, the canvas width and height (exact decimal numbers above zero) and, if wanted, its shapes as [[shape]] entries in TOML (kind rect, ellipse, diamond, line, path, text or group; every number exact; a style only by name like stroke.default). The rules of the module apply: at most the allowed number of shapes, nesting and path length, no coordinate beyond the farthest allowed, one id per shape. The answer is the id of the new drawing; it is at its first revision.",
+          "de": "Legt eine Zeichnung an: einen Namen, Breite und Hoehe der Zeichenflaeche (exakte Dezimalzahlen ueber null) und, wenn gewuenscht, ihre Formen als [[shape]]-Eintraege in TOML (kind rect, ellipse, diamond, line, path, text oder group; jede Zahl exakt; ein Stil nur mit Namen wie stroke.default). Es gelten die Regeln des Moduls: hoechstens die erlaubte Zahl an Formen, Verschachtelung und Pfadlaenge, keine Koordinate jenseits der erlaubten, eine Id je Form. Die Antwort ist die Id der neuen Zeichnung; sie ist in ihrer ersten Fassung."
+        }
+      }
+    },
+    {
+      "capability": "drawing.edit",
+      "object": "Drawing",
+      "activity": "Update",
+      "call": "FormSource.invoke",
+      "label": "drawing.cmd.edit",
+      "access": "write",
+      "expect": "required",
+      "one_of": [
+        [
+          "id",
+          "record"
+        ]
+      ],
+      "params": [
+        {
+          "path": "id",
+          "type": "text",
+          "label": "drawing.param.id",
+          "hint": "drawing.hint.id",
+          "order": 1
+        },
+        {
+          "path": "name",
+          "type": "text",
+          "label": "drawing.name",
+          "hint": "drawing.hint.edit-name",
+          "order": 2,
+          "group": "drawing.group.basic"
+        },
+        {
+          "path": "width",
+          "type": "text",
+          "label": "drawing.param.width",
+          "hint": "drawing.hint.edit-width",
+          "order": 3,
+          "group": "drawing.group.basic"
+        },
+        {
+          "path": "height",
+          "type": "text",
+          "label": "drawing.param.height",
+          "hint": "drawing.hint.edit-height",
+          "order": 4,
+          "group": "drawing.group.basic"
+        },
+        {
+          "path": "shapes",
+          "type": "multiline",
+          "label": "drawing.shapes",
+          "hint": "drawing.hint.edit-shapes",
+          "order": 5,
+          "group": "drawing.group.shapes"
+        }
+      ],
+      "help": {
+        "topic": "drawing-edit",
+        "text": {
+          "en": "Change a drawing: the name, the canvas (width and height together) and/or all of its shapes (as [[shape]] entries in TOML, replacing the old ones). What is not named stays. The revision the caller saw (the revision of the row or record that showed it) is required, carried in the expect slot of the call: if the drawing changed since, nothing is written and the call answers conflict (409) with the revision it has now. The rules of the module apply.",
+          "de": "Aendert eine Zeichnung: den Namen, die Zeichenflaeche (Breite und Hoehe zusammen) und/oder alle ihre Formen (als [[shape]]-Eintraege in TOML, sie ersetzen die alten). Was nicht genannt ist, bleibt. Die Fassung, die der Aufrufer sah (die revision der Zeile oder des Eintrags, der sie zeigte), ist Pflicht und steht im Feld expect des Aufrufs: hat sich die Zeichnung seither geaendert, wird nichts geschrieben und der Aufruf antwortet conflict (409) mit der jetzigen Fassung. Es gelten die Regeln des Moduls."
+        }
+      }
     }
   ]
 }

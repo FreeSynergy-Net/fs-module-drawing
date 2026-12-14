@@ -15,9 +15,27 @@ use crate::forms::refuse;
 pub(crate) fn refusal_of(why: &DrawingProblem) -> Refusal {
     match why {
         DrawingProblem::NotFound(id) => refuse(kinds::UNKNOWN_RECORD, format!("no drawing {id}")),
-        DrawingProblem::Unavailable(_) | DrawingProblem::Data(_) => {
-            refuse(kinds::INTERNAL, why.to_string())
-        }
+        DrawingProblem::Conflict { current } => refuse(
+            kinds::CONFLICT,
+            format!("changed by someone else (revision {})", current.number()),
+        ),
+        DrawingProblem::NameEmpty
+        | DrawingProblem::ExtentNotPositive
+        | DrawingProblem::NotANumber(_)
+        | DrawingProblem::StyleNameBad(_)
+        | DrawingProblem::ShapeIdBad
+        | DrawingProblem::ShapeIdTwice(_)
+        | DrawingProblem::PathBad(_)
+        | DrawingProblem::TooManyShapes
+        | DrawingProblem::TooDeep
+        | DrawingProblem::ShapeKindUnknown(_)
+        | DrawingProblem::ShapeFieldMissing(_)
+        | DrawingProblem::Type(_)
+        | DrawingProblem::Data(_)
+        | DrawingProblem::BoundsInverted
+        | DrawingProblem::CoordinateTooFar(_)
+        | DrawingProblem::TextTooLong => refuse(kinds::REJECTED, why.to_string()),
+        DrawingProblem::Unavailable(_) => refuse(kinds::INTERNAL, why.to_string()),
         _ => refuse(kinds::INTERNAL, "the module failed"),
     }
 }

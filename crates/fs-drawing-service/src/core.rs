@@ -1,15 +1,15 @@
-//! The drawing module as a `ModuleCore` for `fs_rpc::Guarded`: the forms `rows` and `single-record`, and the commands `drawing.list` and
-//! `drawing.get`, and nothing else.
+//! The drawing module as a `ModuleCore` for `fs_rpc::Guarded`: the forms `rows` and `single-record`, and the commands `drawing.list`,
+//! `drawing.get`, `drawing.create` and `drawing.edit`, and nothing else.
 //!
 //! Pattern: Adapter - binds `FormSource` (`page`, `invoke`) to the port `Drawings` (generic, so every store runs the very same core).
-//! The order check -> change -> report stands once in `Guarded<DrawingCore>`. Deviation: no command changes anything yet (create, edit
-//! and delete are cards), so `changes` is empty and `command_of` names nothing; the door answers `unknown-change` to every revert.
+//! The order check -> change -> report stands once in `Guarded<DrawingCore>`. Deviation: nothing can be taken back yet (delete and
+//! restore come with the trash), so `changes` is empty and `command_of` names nothing; the door answers `unknown-change` to every revert.
 //! Rights are asked by `Guarded` and, once more before any read of the store, by `page`.
 
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 #![allow(clippy::unused_async_trait_impl)] // the trait is async, some methods have nothing to await
 
-use fs_drawing_module::{DrawingId, Drawings, PageRequest};
+use fs_drawing_module::{DrawingId, DrawingLimits, Drawings, PageRequest, ShapeKinds};
 use fs_kernel_interfaces::module::kinds;
 use fs_kernel_interfaces::module::{
     Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
@@ -20,7 +20,10 @@ use fs_kernel_types::Utc;
 
 use crate::catalog::declared;
 use crate::errors::refusal_of;
-use crate::forms::{COMMAND_GET, COMMAND_LIST, LEVEL, PROVIDER, Served, refuse, served};
+use crate::forms::{
+    COMMAND_CREATE, COMMAND_EDIT, COMMAND_GET, COMMAND_LIST, LEVEL, PROVIDER, Served, refuse,
+    served,
+};
 use crate::limits::Limits;
 use crate::rows::{row, whole};
 
@@ -28,6 +31,7 @@ use crate::rows::{row, whole};
 pub struct DrawingCore<R> {
     pub(crate) drawings: R,
     pub(crate) limits: Limits,
+    pub(crate) kinds: ShapeKinds,
     rules: Box<dyn RightsRules>,
     declared: Declaration,
 }
@@ -39,6 +43,7 @@ impl<R: Drawings + 'static> DrawingCore<R> {
         Self {
             drawings,
             limits,
+            kinds: ShapeKinds::standard(DrawingLimits::standard()),
             rules,
             declared: declared(),
         }
@@ -72,6 +77,7 @@ impl<R: Drawings + 'static> DrawingCore<R> {
         let mut page = Page::default();
         page.records = listed.items.iter().map(row).collect();
         page.total = Some(listed.total as u64);
+        page.may = vec![COMMAND_CREATE.to_owned()];
         if next < listed.total {
             page.next = next.to_string();
         }
@@ -134,7 +140,7 @@ impl<R: Drawings + 'static> ModuleRead for DrawingCore<R> {
     }
 
     fn feed(&self, _sink: ChangeFeed) {
-        // Nothing changes yet, so there is no change feed.
+        // No change feed yet: the answer of a command tells the new record.
     }
 }
 
@@ -144,6 +150,8 @@ impl<R: Drawings + 'static> ModuleCore for DrawingCore<R> {
         match c.command.as_str() {
             COMMAND_LIST => self.list(c).await,
             COMMAND_GET => self.get(c).await,
+            COMMAND_CREATE => self.create(c).await,
+            COMMAND_EDIT => self.edit(c).await,
             other => Err(refuse(
                 kinds::UNKNOWN_COMMAND,
                 format!("no command {other:?}"),
@@ -151,7 +159,7 @@ impl<R: Drawings + 'static> ModuleCore for DrawingCore<R> {
         }
     }
 
-    /// No command of this module changes anything, so none can be taken back.
+    /// Nothing can be taken back yet (delete and restore come with the trash over the activity log).
     async fn revert(
         &self,
         _cleared: ClearedRevert<'_>,
@@ -160,7 +168,7 @@ impl<R: Drawings + 'static> ModuleCore for DrawingCore<R> {
     ) -> Result<Applied, Refusal> {
         Err(refuse(
             kinds::NOT_REVERTIBLE,
-            "no command of this module changes anything yet",
+            "taking back comes with the trash over the activity log",
         ))
     }
 

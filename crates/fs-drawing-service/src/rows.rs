@@ -5,6 +5,9 @@
 //! followed by their children. Nothing is drawn here: the canvas component draws later.
 
 use fs_drawing_module::{Drawing, walk};
+
+use crate::forms::COMMAND_EDIT;
+use crate::revision::token_of;
 use fs_kernel_interfaces::module::{RecordView, Value};
 use fs_kernel_types::{BasicValue as _, Language, LanguageChain};
 
@@ -27,8 +30,8 @@ fn shell(drawing: &Drawing, mut values: Vec<Value>) -> RecordView {
         value("name", &drawing.name().shown(&chain()).unwrap_or_default()),
     );
     view.values = values;
-    // Nothing of this module changes anything: no command is offered on a record.
-    view.may = Vec::new();
+    view.revision = token_of(drawing.revision());
+    view.may = vec![COMMAND_EDIT.to_owned()];
     view
 }
 

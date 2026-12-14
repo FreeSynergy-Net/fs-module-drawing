@@ -8,6 +8,7 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::words::unreadable;
 use crate::{DrawingLimits, DrawingProblem, ShapeId, ShapeKind, SharedShape, StyleName};
 
 /// One shape entry of a data file.
@@ -100,6 +101,20 @@ impl ShapeKinds {
     #[must_use]
     pub fn limits(&self) -> &DrawingLimits {
         &self.limits
+    }
+
+    /// The shapes of a text in the form of the data files: `[[shape]]` entries (TOML, the import form), in drawing order.
+    ///
+    /// # Errors
+    /// [`DrawingProblem::Data`] when the text does not read, or what [`Self::build`] refuses.
+    pub fn read(&self, text: &str) -> Result<Vec<SharedShape>, DrawingProblem> {
+        #[derive(Deserialize)]
+        struct Listed {
+            #[serde(default)]
+            shape: Vec<RawShape>,
+        }
+        let listed: Listed = toml::from_str(text).map_err(|why| unreadable("shapes", why))?;
+        listed.shape.iter().map(|raw| self.build(raw)).collect()
     }
 
     /// The shape object of one data entry.

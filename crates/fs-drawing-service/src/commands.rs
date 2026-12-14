@@ -1,4 +1,4 @@
-//! The two commands of the module: `drawing.list` and `drawing.get`.
+//! The two commands that only read: `drawing.list` and `drawing.get` (the ones that change are in `writes.rs`).
 //!
 //! Pattern: Command (one method per command over the port `Drawings`) - the text values of the wire checked into the values of the
 //! module once (`Servings`), a failure of the port as a `Refusal`. The actor is the connection, never an argument; whether the caller
@@ -15,14 +15,14 @@ use crate::core::DrawingCore;
 use crate::errors::refusal_of;
 use crate::forms::refuse;
 
-fn done(record: &str, text: &str) -> Applied {
+pub(crate) fn done(record: &str, text: &str) -> Applied {
     let mut done = Applied::default();
     record.clone_into(&mut done.record);
     text.clone_into(&mut done.text);
     done
 }
 
-fn no_expect(c: &Invocation) -> Result<(), Refusal> {
+pub(crate) fn no_expect(c: &Invocation) -> Result<(), Refusal> {
     if c.expect.is_some() {
         return Err(refuse(
             kinds::UNSUPPORTED,
