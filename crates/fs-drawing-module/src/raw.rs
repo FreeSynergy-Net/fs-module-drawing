@@ -6,12 +6,12 @@
 
 use std::collections::BTreeMap;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
-use crate::{DrawingLimits, DrawingProblem, SharedShape, StyleName};
+use crate::{DrawingLimits, DrawingProblem, ShapeId, ShapeKind, SharedShape, StyleName};
 
 /// One shape entry of a data file.
-#[derive(Clone, Debug, Default, Deserialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
 pub struct RawShape {
     pub(crate) kind: String,
     pub(crate) id: String,
@@ -27,6 +27,20 @@ pub struct RawShape {
 }
 
 impl RawShape {
+    /// The data of a shape of `kind` with `id`, and the values it needs given as (name, text) pairs.
+    pub(crate) fn of(kind: ShapeKind, id: &ShapeId, values: &[(&str, String)]) -> Self {
+        Self {
+            kind: kind.word().to_owned(),
+            id: id.to_string(),
+            text: BTreeMap::new(),
+            children: Vec::new(),
+            values: values
+                .iter()
+                .map(|(name, text)| ((*name).to_owned(), text.clone()))
+                .collect(),
+        }
+    }
+
     /// A value the kind needs.
     pub(crate) fn need(&self, name: &str) -> Result<&str, DrawingProblem> {
         self.values
