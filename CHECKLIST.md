@@ -46,5 +46,10 @@ These are the open items for this repo.
 - [ ] The shape numbers of a `path` are not checked against the farthest coordinate (they live inside the path text); the adapter could check the box of every outline.
 - [ ] The name of a drawing is written in `en` by `drawing.create/edit` until the reader's language chain comes from the connection; an edit of the name replaces all languages.
 
+- [ ] Windows build of the geometry adapter (the crate `fs-drawing-geometry` with the git dependency craft-geom): not tried on a Windows target yet; the `windows` check job must show it green before any release (a red Windows job is fixed, never switched off)
+- [ ] Supply-chain allow line for the git source of craft-geom (storytold/craft-libs, exact revision 091f0173), reviewed once in the source gate, with the notice and attribution files shipped in the package
+- [ ] Bump the craft-geom revision through the foreign-pin-bump workflow in a short rhythm (follow upstream, never patch their code); a red adapter kit is an adapter fix
+- [ ] The legacy tests of the old drawing program that stay behind are accounted for per area in a drop list (where each responsibility lives now or which card holds it); the legacy code is not deleted before each area has a home or an accepted drop
+
 Prepared with the help of an AI assistant (Claude).
 - [x] Drop the person DEV patch (fs-module-person 48b3f64e) in the workspace `Cargo.toml` at the person 0.7.0 tag (fs-person-service 0.7.0 served; tag from C2). (2026-12-15)
