@@ -70,6 +70,20 @@ impl PathData {
                 chars.next();
             } else {
                 let mut token = String::new();
+                // The two flags of an arc (the 4th and 5th number) are ONE character each (SVG 2), `a1 1 0 00.5.5` has no separator.
+                if let Some((letter, _, count)) = open
+                    && letter.eq_ignore_ascii_case(&'A')
+                    && matches!(count % 7, 3 | 4)
+                {
+                    if c != '0' && c != '1' {
+                        return Err(bad("a flag of an arc is 0 or 1"));
+                    }
+                    chars.next();
+                    if let Some((_, _, count)) = open.as_mut() {
+                        *count += 1;
+                    }
+                    continue;
+                }
                 if matches!(c, '+' | '-') {
                     token.push(c);
                     chars.next();
@@ -130,5 +144,22 @@ impl PathData {
 impl fmt::Display for PathData {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.text)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn compact_arc_flags_are_single_characters() {
+        // SVG 2: the two flags of an arc are one character each and need no separator: `a1 1 0 00.5.5` is rx ry rot 0 0 x y.
+        let data = PathData::parse("M 0 0 a1 1 0 00.5.5", 100).expect("a compact arc reads");
+        assert_eq!(data.commands(), 2);
+        assert!(PathData::parse("M 0 0 a1 1 0 0 0 0.5 0.5 a1 1 0 11 2 2", 100).is_ok());
+        assert!(
+            PathData::parse("M 0 0 a1 1 0 2 0 1 1", 100).is_err(),
+            "a flag is 0 or 1"
+        );
     }
 }

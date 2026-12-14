@@ -1,0 +1,47 @@
+# What an import takes when the file says nothing (data, never code).
+# The name of the drawing an import makes (the person renames it).
+name = "Imported drawing"
+# The language the words of an imported text are filed under.
+text_language = "en"
+# The id of an imported shape is made, never taken from the file: this prefix and a number.
+id_prefix = "shape-"
+# The style of a shape whose paint is not in the table (and of a text), and the font of a text.
+default_style = "stroke.default"
+default_font = "font.body"
+# The size of the canvas when neither width, height nor viewBox say it (user units).
+canvas_width = "300"
+canvas_height = "150"
+# The words of the commands an import asks for (the module declares them for import).
+create_word = "create"
+shape_word = "shape.add"
+# Elements that are only labels of the file (no art): not carried, not worth a line.
+quiet_elements = ["title", "desc", "metadata"]
+# Why an element is not carried, by its name (data; the text is for the person). Any other element gets `reason_default`.
+reason_default = "this element is not carried in version 1"
+
+[reasons]
+script = "a script is never run"
+style = "style sheets are not carried"
+use = "use is not carried in version 1"
+image = "an image is never fetched or embedded"
+foreignObject = "foreign content is never carried"
+linearGradient = "gradients are not carried"
+radialGradient = "gradients are not carried"
+pattern = "patterns are not carried"
+filter = "filters are not carried"
+mask = "masks are not carried"
+clipPath = "clip paths are not carried"
+defs = "definitions are only used by what refers to them, and nothing is resolved"
+symbol = "symbols are only used by use, which is not carried"
+animate = "animation is not carried"
+animateTransform = "animation is not carried"
+animateMotion = "animation is not carried"
+set = "animation is not carried"
+a = "links are not carried"
+switch = "switch is not carried"
+tspan = "styled text runs are not carried in version 1"
+
+# Attributes of a carried element that this format does not carry; one entry per element tells the person. `all` is for every element, the others for the element of that name (data: a new one needs no code).
+[not_carried]
+all = ["opacity", "fill-opacity", "stroke-opacity", "stroke-dasharray", "stroke-linecap", "stroke-linejoin", "fill-rule", "clip-path", "mask", "filter", "marker-start", "marker-mid", "marker-end"]
+rect = ["rx", "ry"]

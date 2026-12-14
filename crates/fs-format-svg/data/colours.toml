@@ -1,0 +1,24 @@
+# Paint -> the NAME of an existing style (colour as #rrggbb; the model keeps no raw colour).
+# Names are those the sample drawings of fs-drawing-module use. A paint that is not here becomes the default style and
+# is reported to the person. No style is ever created by an import.
+
+# A stroke at least this wide (user units) is the thick style, and the colour the thick style is written in on export.
+thick_from = "2"
+thick_style = "stroke.thick"
+thick_colour = "#000000"
+
+[fill]
+"#ff0000" = "fill.signal-red"
+"#ffc000" = "fill.signal-amber"
+"#ffbf00" = "fill.signal-amber"
+"#ffa500" = "fill.signal-amber"
+"#ffff00" = "fill.signal-amber"
+"#008000" = "fill.signal-green"
+"#00ff00" = "fill.signal-green"
+"#0000ff" = "fill.accent"
+"#ffffff" = "fill.surface"
+"#f5f5f5" = "fill.surface"
+"#d3d3d3" = "fill.surface"
+
+[stroke]
+"#000000" = "stroke.default"

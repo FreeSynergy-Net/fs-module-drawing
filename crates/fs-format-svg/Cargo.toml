@@ -1,0 +1,37 @@
+[package]
+name = "fs-format-svg"
+description = "The format SVG (image/svg+xml) for the kind Drawing: a bounded reader that proposes commands and lists what it left out, and a writer that escapes everything a person typed"
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+# craft-svg needs this compiler (its own rust-version).
+rust-version = "1.95"
+# UNPUBLISHED (cut CUT-artcraft-adapters AD1, plan AC-2): a git dependency cannot be published; the crate is built only into the service of this repo and moves to its own repo when craft-svg is published.
+publish = false
+
+[lib]
+name = "fs_format_svg"
+
+[dependencies]
+fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.1", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-formats = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-types = { version = "0.1.11", registry = "freesynergy" }
+# AC-2, pinned by the SAME exact rev as the geometry adapter (CLAUDE.md section 10: followed upstream, never forked). Only the guards, the text decoder, the path grammar and the colours are used: no default features (the geometry reader `paths` is not used, see the module docs of `read`).
+craft-svg = { git = "https://github.com/storytold/craft-libs", rev = "091f0173ca53eb5421334de65d59ebf51d5b207e", default-features = false }
+# The tree craft-svg's preflight returns; named here only to walk it.
+roxmltree = "0.21.2"
+# The one XML escaper (no escaper of our own).
+quick-xml = { version = "0.41", default-features = false }
+rust_decimal = "1"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+
+[dev-dependencies]
+fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy", features = ["conformance"] }
+fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.1", registry = "freesynergy" }
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
