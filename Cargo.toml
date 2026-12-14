@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["crates/fs-drawing-module", "crates/fs-drawing-geometry", "crates/fs-drawing-service"]
+members = ["crates/fs-drawing-module", "crates/fs-drawing-geometry", "crates/fs-drawing-store", "crates/fs-drawing-service"]
 
 [workspace.package]
 version = "0.0.1"

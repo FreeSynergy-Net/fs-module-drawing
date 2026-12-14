@@ -32,11 +32,24 @@ where
     unknown_id_is_not_found(&make(seed()).await).await;
     list_is_paged_in_order(&make(seed()).await).await;
     shapes_come_back_in_drawing_order(&make(seed()).await).await;
-    a_new_drawing_reads_back_at_revision_one(&make(seed()).await).await;
-    an_edit_counts_the_revision_up(&make(seed()).await).await;
-    a_stale_edit_conflicts_and_changes_nothing(&make(seed()).await).await;
-    an_edit_of_an_unknown_drawing_is_not_found(&make(seed()).await).await;
-    a_drawing_over_the_rules_is_refused(&make(seed()).await).await;
+    run_new(|| make(Vec::new())).await;
+}
+
+/// The rows of create and edit, which need no seeded drawing (a store that makes its own ids passes them too).
+///
+/// # Panics
+/// A row that the store does not meet.
+pub async fn run_new<D, F, Fut>(make: F)
+where
+    D: Drawings,
+    F: Fn() -> Fut,
+    Fut: Future<Output = D>,
+{
+    a_new_drawing_reads_back_at_revision_one(&make().await).await;
+    an_edit_counts_the_revision_up(&make().await).await;
+    a_stale_edit_conflicts_and_changes_nothing(&make().await).await;
+    an_edit_of_an_unknown_drawing_is_not_found(&make().await).await;
+    a_drawing_over_the_rules_is_refused(&make().await).await;
 }
 
 fn name(text: &str) -> DrawingName {
@@ -57,22 +70,34 @@ fn rect_at(id: &str, x: &str) -> Arc<dyn Shape> {
 }
 
 async fn a_new_drawing_reads_back_at_revision_one(store: &impl Drawings) {
+    let before = store
+        .list(PageRequest { skip: 0, take: 1 })
+        .await
+        .unwrap()
+        .total;
     let made = store
         .create(name("Fresh"), canvas(), vec![rect_at("a", "1")])
         .await
         .unwrap();
     assert_eq!(made.revision(), Revision::read(1));
     assert_eq!(store.get(made.id()).await.unwrap(), made);
-    let total = store
+    let after = store
         .list(PageRequest { skip: 0, take: 1 })
         .await
         .unwrap()
         .total;
-    assert_eq!(total, seed().len() + 1);
+    assert_eq!(after, before + 1);
 }
 
 async fn an_edit_counts_the_revision_up(store: &impl Drawings) {
-    let first = seed().remove(0);
+    let first = store
+        .create(
+            name("Before"),
+            canvas(),
+            vec![rect_at("a", "1"), rect_at("b", "2")],
+        )
+        .await
+        .unwrap();
     let edit = DrawingEdit {
         name: Some(name("Renamed")),
         shapes: Some(vec![rect_at("only", "2.5")]),
@@ -97,7 +122,10 @@ async fn an_edit_counts_the_revision_up(store: &impl Drawings) {
 }
 
 async fn a_stale_edit_conflicts_and_changes_nothing(store: &impl Drawings) {
-    let first = seed().remove(0);
+    let first = store
+        .create(name("Twice edited"), canvas(), vec![rect_at("a", "1")])
+        .await
+        .unwrap();
     let change = || DrawingEdit {
         name: Some(name("Once")),
         ..DrawingEdit::default()

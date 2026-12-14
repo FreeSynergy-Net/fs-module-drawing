@@ -101,3 +101,25 @@ fn the_rules_of_the_limits_are_kept() {
         Err(fs_drawing_module::DrawingProblem::TooDeep)
     ));
 }
+
+// New with the store: a shape writes itself as data and the kinds read it back as the same shape (so a store can keep it).
+#[test]
+fn every_sample_shape_writes_itself_and_reads_back_the_same() {
+    use fs_drawing_module::{DrawingLimits, Samples, Shape, ShapeKinds, walk};
+    let kinds = ShapeKinds::standard(DrawingLimits::standard());
+    let mut seen = 0;
+    for drawing in Samples::standard().drawings {
+        for top in drawing.shapes() {
+            walk(top.as_ref(), &mut |shape: &dyn Shape| {
+                if shape.children().is_empty() {
+                    let again = kinds.build(&shape.raw()).unwrap();
+                    assert!(again.same_as(shape), "{}", shape.id());
+                    seen += 1;
+                }
+            });
+            let again = kinds.build(&top.raw()).unwrap();
+            assert!(again.same_as(top.as_ref()), "{}", top.id());
+        }
+    }
+    assert!(seen > 5);
+}

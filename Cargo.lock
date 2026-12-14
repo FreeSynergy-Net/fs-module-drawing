@@ -703,6 +703,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "fs-drawing-store"
+version = "0.0.1"
+dependencies = [
+ "async-trait",
+ "fs-drawing-module",
+ "fs-kernel-types",
+ "fs-objects",
+ "serde_json",
+ "tokio",
+]
+
+[[package]]
 name = "fs-kernel-actor-kinds"
 version = "0.7.0"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"

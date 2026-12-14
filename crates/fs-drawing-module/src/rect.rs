@@ -60,6 +60,20 @@ impl Shape for Rect {
         outline::frame_numbers(&self.origin, &self.extent)
     }
 
+    fn raw(&self) -> RawShape {
+        RawShape::of(
+            Self::KIND,
+            &self.id,
+            &[
+                ("style", self.style.to_string()),
+                ("x", self.origin.x().to_string()),
+                ("y", self.origin.y().to_string()),
+                ("width", self.extent.width().to_string()),
+                ("height", self.extent.height().to_string()),
+            ],
+        )
+    }
+
     fn summary(&self) -> Summary {
         Summary::of(format!(
             "at {} size {}{}",

@@ -60,6 +60,20 @@ impl Shape for Ellipse {
         outline::frame_numbers(&self.center, &self.radii)
     }
 
+    fn raw(&self) -> RawShape {
+        RawShape::of(
+            Self::KIND,
+            &self.id,
+            &[
+                ("style", self.style.to_string()),
+                ("cx", self.center.x().to_string()),
+                ("cy", self.center.y().to_string()),
+                ("rx", self.radii.width().to_string()),
+                ("ry", self.radii.height().to_string()),
+            ],
+        )
+    }
+
     fn summary(&self) -> Summary {
         Summary::of(format!(
             "at {} radii {}{}",
