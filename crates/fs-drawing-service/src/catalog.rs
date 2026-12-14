@@ -17,13 +17,13 @@ pub const FORMS: &str = include_str!(concat!(
 use fs_kernel_interfaces::module::Declaration;
 use fs_kernel_module::{CommandKind, declaration, read_commands};
 
-use crate::forms::COMMAND_GET;
+use crate::forms::{COMMAND_EDIT, COMMAND_GET};
 
 /// What `catalog/commands.json` declares.
 pub(crate) fn declared() -> Declaration {
     // The list is about the set, a look-up about one record.
     let commands = read_commands(COMMANDS, |key| match key {
-        COMMAND_GET => CommandKind::Record,
+        COMMAND_GET | COMMAND_EDIT => CommandKind::Record,
         _ => CommandKind::Set,
     })
     .expect("the embedded commands.json reads");

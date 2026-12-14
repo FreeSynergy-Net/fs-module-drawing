@@ -15,6 +15,10 @@ use crate::forms::refuse;
 
 /// The arguments `drawing.list` takes.
 pub(crate) const LIST_ARGS: [&str; 2] = ["cursor", "limit"];
+/// The arguments `drawing.create` takes.
+pub(crate) const CREATE_ARGS: [&str; 4] = ["name", "width", "height", "shapes"];
+/// The arguments `drawing.edit` takes (all but `id` are optional: what is not named stays).
+pub(crate) const EDIT_ARGS: [&str; 5] = ["id", "name", "width", "height", "shapes"];
 /// The arguments `drawing.get` takes.
 pub(crate) const GET_ARGS: [&str; 1] = ["id"];
 

@@ -36,12 +36,13 @@ async fn the_four_sample_drawings_are_listed_without_any_command_on_a_row() {
     connected!(s, {
         let list = page_with(s, ROWS, "all", "", 0).await.unwrap();
         assert_eq!(list.total, Some(4));
-        assert_eq!(list.may.len(), 0);
+        assert_eq!(list.may, ["drawing.create"]);
         let row = &list.rows[0];
         assert_eq!(row.0, HOUSE);
         assert_eq!(field(row, "name"), "House");
         assert_eq!(field(row, "shapes"), "4");
-        assert_eq!(row.1.len(), 0);
+        assert_eq!(row.1, ["drawing.edit"]);
+        assert_eq!(row.3, "1");
         let logo = &list.rows[3];
         assert_eq!(field(logo, "shapes"), "7");
     });
@@ -73,18 +74,17 @@ async fn one_drawing_opens_with_its_size_and_its_shapes_as_rows() {
 }
 
 #[tokio::test(flavor = "current_thread")]
-async fn unknown_and_changing_calls_are_refused() {
+async fn unknown_calls_and_a_delete_are_refused() {
     connected!(s, {
         assert!(page_with(s, RECORD, "drawing-nobody", "", 0).await.is_err());
-        let none = invoke(s, "drawing.get", "", &[("id", "drawing-nobody")]).await;
+        let none = invoke(s, "drawing.get", "", &[("id", "drawing-nobody")], "").await;
         assert!(none.failed);
         assert_eq!(none.kind, "form-source-unknown-record");
-        for command in ["drawing.create", "drawing.edit", "drawing.delete"] {
-            assert!(
-                invoke(s, command, "", &[("name", "X")]).await.failed,
-                "{command}"
-            );
-        }
+        assert!(
+            invoke(s, "drawing.delete", "", &[("id", HOUSE)], "")
+                .await
+                .failed
+        );
     });
 }
 
@@ -97,12 +97,12 @@ async fn the_list_is_paged_by_the_cursor() {
         let last = page_with(s, ROWS, "all", "3", 3).await.unwrap();
         assert_eq!(last.rows.len(), 1);
         assert_eq!(last.next, "");
-        let count = invoke(s, "drawing.list", "", &[("limit", "3")]).await;
+        let count = invoke(s, "drawing.list", "", &[("limit", "3")], "").await;
         assert_eq!(
             (count.text.as_str(), count.record.as_str()),
             ("drawing-list:3:more", "3")
         );
-        let got = invoke(s, "drawing.get", "", &[("id", HOUSE)]).await;
+        let got = invoke(s, "drawing.get", "", &[("id", HOUSE)], "").await;
         assert_eq!(
             (got.text.as_str(), got.record.as_str()),
             ("drawing-found", HOUSE)
@@ -119,7 +119,7 @@ async fn a_bot_is_refused_at_the_door_and_another_person_is_refused_by_the_rules
             let c = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
                 .unwrap();
-            let said = invoke(&c.client, "drawing.get", HOUSE, &[]).await;
+            let said = invoke(&c.client, "drawing.get", HOUSE, &[], "").await;
             assert!(
                 said.failed && said.kind == "form-source-forbidden",
                 "{said:?}"
@@ -134,8 +134,103 @@ async fn a_bot_is_refused_at_the_door_and_another_person_is_refused_by_the_rules
             let c = fs_rpc::connect::<form_source::Client>(&socket)
                 .await
                 .unwrap();
-            let said = invoke(&c.client, "drawing.get", HOUSE, &[]).await;
+            let said = invoke(&c.client, "drawing.get", HOUSE, &[], "").await;
             assert!(said.failed, "{said:?}");
         })
         .await;
+}
+
+const TWO_SHAPES: &str = "[[shape]]\nkind = \"rect\"\nid = \"a\"\nstyle = \"stroke.default\"\nx = \"0\"\ny = \"0\"\nwidth = \"10\"\nheight = \"5\"\n\n[[shape]]\nkind = \"diamond\"\nid = \"b\"\nstyle = \"stroke.default\"\nx = \"2\"\ny = \"2\"\nwidth = \"6\"\nheight = \"6\"\n";
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_drawing_is_made_opened_and_edited_with_its_revision() {
+    connected!(s, {
+        let made = invoke(
+            s,
+            "drawing.create",
+            "",
+            &[
+                ("name", "Boxes"),
+                ("width", "100"),
+                ("height", "80"),
+                ("shapes", TWO_SHAPES),
+            ],
+            "",
+        )
+        .await;
+        assert!(!made.failed, "{made:?}");
+        assert_eq!(made.text, "drawing-created");
+        let open = page_with(s, RECORD, &made.record, "", 0).await.unwrap();
+        let row = &open.rows[0];
+        assert_eq!(field(row, "name"), "Boxes");
+        assert_eq!(field(row, "size"), "100x80");
+        assert_eq!(all(row, "shape").len(), 2);
+        assert!(all(row, "shape")[1].starts_with("diamond b"));
+        assert_eq!(row.3, "1");
+        let edited = invoke(s, "drawing.edit", &made.record, &[("name", "Renamed")], "1").await;
+        assert!(!edited.failed, "{edited:?}");
+        let again = page_with(s, RECORD, &made.record, "", 0).await.unwrap();
+        assert_eq!(field(&again.rows[0], "name"), "Renamed");
+        assert_eq!(again.rows[0].3, "2");
+    });
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn a_stale_edit_is_a_conflict_and_a_missing_revision_is_refused() {
+    connected!(s, {
+        let ok = invoke(s, "drawing.edit", HOUSE, &[("name", "A")], "1").await;
+        assert!(!ok.failed, "{ok:?}");
+        let stale = invoke(s, "drawing.edit", HOUSE, &[("name", "B")], "1").await;
+        assert!(stale.failed);
+        assert_eq!(stale.kind, "form-source-conflict");
+        let none = invoke(s, "drawing.edit", HOUSE, &[("name", "C")], "").await;
+        assert!(none.failed);
+        let nothing = invoke(s, "drawing.edit", HOUSE, &[], "2").await;
+        assert!(nothing.failed, "an edit that names nothing is refused");
+    });
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn bad_input_is_refused_and_nothing_is_made() {
+    connected!(s, {
+        let cases: [(&str, &str, &str, &str); 4] = [
+            ("  ", "10", "10", ""),
+            ("Flat", "0", "10", ""),
+            (
+                "Far",
+                "10",
+                "10",
+                "[[shape]]\nkind = \"rect\"\nid = \"a\"\nstyle = \"stroke.default\"\nx = \"2000000000000000\"\ny = \"0\"\nwidth = \"1\"\nheight = \"1\"\n",
+            ),
+            (
+                "Twice",
+                "10",
+                "10",
+                "[[shape]]\nkind = \"nope\"\nid = \"a\"\n",
+            ),
+        ];
+        for (name, width, height, shapes) in cases {
+            let said = invoke(
+                s,
+                "drawing.create",
+                "",
+                &[
+                    ("name", name),
+                    ("width", width),
+                    ("height", height),
+                    ("shapes", shapes),
+                ],
+                "",
+            )
+            .await;
+            assert!(
+                said.failed && said.kind == "form-source-rejected",
+                "{name}: {said:?}"
+            );
+        }
+        assert_eq!(
+            page_with(s, ROWS, "all", "", 0).await.unwrap().total,
+            Some(4)
+        );
+    });
 }
