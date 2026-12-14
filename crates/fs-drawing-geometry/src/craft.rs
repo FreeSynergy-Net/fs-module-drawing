@@ -46,9 +46,9 @@ impl ShapeGeometry for CraftGeometry {
 
     fn hits(&self, shape: &dyn Shape, at: &Point, reach: &Reach) -> Result<bool, DrawingProblem> {
         if let Some(path) = path_of(shape)? {
-            let p = engine_point(at);
+            let p = engine_point(at)?;
             if fill_contains(&path, FillRule::NonZero, p)
-                || stroke_contains(&path, 0.0, float(reach.distance()), p)
+                || stroke_contains(&path, 0.0, float(reach.distance())?, p)
             {
                 return Ok(true);
             }
