@@ -5,7 +5,8 @@
 //! store hands out keeps them.
 
 use crate::{
-    CanvasSize, DrawingId, DrawingLimits, DrawingName, DrawingProblem, ShapeId, SharedShape,
+    CanvasSize, DrawingId, DrawingLimits, DrawingName, DrawingProblem, Revision, ShapeId,
+    SharedShape,
 };
 
 /// A drawing as the store keeps it.
@@ -15,6 +16,7 @@ pub struct Drawing {
     name: DrawingName,
     canvas: CanvasSize,
     shapes: Vec<SharedShape>,
+    revision: Revision,
 }
 
 impl Drawing {
@@ -29,13 +31,42 @@ impl Drawing {
         shapes: Vec<SharedShape>,
         limits: &DrawingLimits,
     ) -> Result<Self, DrawingProblem> {
+        Self::kept_at(id, name, canvas, shapes, limits, Revision::FIRST)
+    }
+
+    /// A drawing a store reads back, at the revision it was stored with.
+    ///
+    /// # Errors
+    /// What [`DrawingLimits::admit`] refuses.
+    pub fn kept_at(
+        id: DrawingId,
+        name: DrawingName,
+        canvas: CanvasSize,
+        shapes: Vec<SharedShape>,
+        limits: &DrawingLimits,
+        revision: Revision,
+    ) -> Result<Self, DrawingProblem> {
         limits.admit(&shapes)?;
         Ok(Self {
             id,
             name,
             canvas,
             shapes,
+            revision,
         })
+    }
+
+    /// The revision: 1 when made, one more with every change.
+    #[must_use]
+    pub fn revision(&self) -> Revision {
+        self.revision
+    }
+
+    /// The same drawing one revision later.
+    #[must_use]
+    pub(crate) fn revised(mut self) -> Self {
+        self.revision = self.revision.next();
+        self
     }
 
     /// The identity.

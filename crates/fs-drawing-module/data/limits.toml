@@ -5,3 +5,7 @@ max_shapes = 500
 max_depth = 8
 # Longest path data of one path shape, in characters.
 max_path_length = 4096
+# Farthest coordinate or size from zero, either side (exact decimal as text): from fs-draw (MAX_COORD), so sums and boxes stay far inside any engine's numbers.
+max_coordinate = "1000000000000000"
+# Longest text of one text shape, in bytes, per language (from fs-draw, MAX_TEXT_BYTES).
+max_text_bytes = 1048576

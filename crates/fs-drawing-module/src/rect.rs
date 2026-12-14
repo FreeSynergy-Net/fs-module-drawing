@@ -4,10 +4,14 @@
 
 use std::sync::Arc;
 
+use fs_kernel_types::Decimal;
+
+use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
 use crate::{
-    DrawingProblem, Extent, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary,
+    DrawingProblem, Extent, PathData, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName,
+    Summary,
 };
 
 /// A rectangle.
@@ -46,6 +50,14 @@ impl Shape for Rect {
 
     fn style(&self) -> Option<&StyleName> {
         Some(&self.style)
+    }
+
+    fn outline(&self) -> Option<PathData> {
+        outline::of_frame(&self.origin, &self.extent, false)
+    }
+
+    fn numbers(&self) -> Vec<Decimal> {
+        outline::frame_numbers(&self.origin, &self.extent)
     }
 
     fn summary(&self) -> Summary {

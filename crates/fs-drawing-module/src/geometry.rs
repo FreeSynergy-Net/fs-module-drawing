@@ -31,6 +31,12 @@ impl Point {
         })
     }
 
+    /// A point from two numbers that are exact already (the geometry of the module makes them).
+    #[must_use]
+    pub fn exact(x: Decimal, y: Decimal) -> Self {
+        Self { x, y }
+    }
+
     /// The horizontal place.
     #[must_use]
     pub fn x(&self) -> &Decimal {

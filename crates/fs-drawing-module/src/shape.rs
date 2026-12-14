@@ -7,7 +7,9 @@
 use std::fmt;
 use std::sync::Arc;
 
-use crate::{ShapeId, StyleName};
+use fs_kernel_types::Decimal;
+
+use crate::{PathData, ShapeId, StyleName};
 
 /// The word of a kind of shape (`rect`, `group`): what a form shows in its kind column and what the data names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -73,6 +75,17 @@ pub trait Shape: fmt::Debug + Send + Sync {
 
     /// Its numbers and style in one line (exact decimals as text).
     fn summary(&self) -> Summary;
+
+    /// The line it is drawn along, as exact path data: what hit tests and bounds read. A shape without a line of its own (a text,
+    /// a group) has none.
+    fn outline(&self) -> Option<PathData> {
+        None
+    }
+
+    /// Every number the shape holds (coordinates and extents), so the rules can check them.
+    fn numbers(&self) -> Vec<Decimal> {
+        Vec::new()
+    }
 
     /// The shapes inside (only a group has some).
     fn children(&self) -> &[SharedShape] {
