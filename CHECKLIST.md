@@ -23,4 +23,8 @@ These are the open items for this repo.
 - [ ] Remove the DEV-ONLY `[patch]` block of Cargo.toml and take registry versions once fs-kernel-types 0.1.12 (the base kinds) and the 0.7.0 line are tagged.
 - [ ] First CI run on the branch head (fmt, clippy, tests, the windows job).
 
+- [ ] K1 (MUST before the editing slice D2): replace the own SVG path parser and geometry (`path_data.rs`) by the adapter AC-1 (craft-geom behind our `ShapeGeometry` trait, unpublished member inside this repo; our exact-decimal check stays as the wrapper), and do the engine move from fs-draw (MB-6, a move, not a rewrite) before person-typed paths are parsed
+- [ ] The draft `schema/whiteboard.capnp` (no consumers; own shapes and hex colours) is superseded by this module: retire it
+- [ ] Fixed source id `drawing.sample` for `data/samples.toml` (as `recipe.sample`), so the program fs-draw points to the samples instead of owning a copy
+
 Prepared with the help of an AI assistant (Claude).
