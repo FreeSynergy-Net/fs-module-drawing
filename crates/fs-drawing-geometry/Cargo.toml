@@ -1,0 +1,30 @@
+[package]
+name = "fs-drawing-geometry"
+description = "The geometry engine of the module drawing: craft-geom (ArtCraft AC-1) behind the port ShapeGeometry with exact decimals at the edge, and the spatial index (rstar) behind its own trait"
+version.workspace = true
+authors.workspace = true
+repository.workspace = true
+edition.workspace = true
+license.workspace = true
+# craft-geom needs this compiler (its own rust-version).
+rust-version = "1.95"
+# UNPUBLISHED (cut CUT-artcraft-adapters AD1): a git dependency cannot be published; the crate is built only into the service of this repo.
+publish = false
+
+[lib]
+name = "fs_drawing_geometry"
+
+[dependencies]
+fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.1", registry = "freesynergy" }
+fs-kernel-types = { version = "0.1.11", registry = "freesynergy" }
+# AC-1, pinned by exact rev (AD2, CLAUDE.md section 10: followed upstream, never forked, changed only by a wrapper).
+craft-geom = { git = "https://github.com/storytold/craft-libs", rev = "091f0173ca53eb5421334de65d59ebf51d5b207e" }
+# The R-tree of the spatial index (moved from fs-draw spatial.rs).
+rstar = "0.14"
+
+[dev-dependencies]
+fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.1", registry = "freesynergy", features = ["conformance"] }
+proptest = "1"
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
