@@ -23,8 +23,11 @@ These are the open items for this repo.
 - [ ] Remove the DEV-ONLY `[patch]` block of Cargo.toml and take registry versions once fs-kernel-types 0.1.12 (the base kinds) and the 0.7.0 line are tagged.
 - [ ] First CI run on the branch head (fmt, clippy, tests, the windows job).
 
-- [ ] K1 (MUST before the editing slice D2): replace the own SVG path parser and geometry (`path_data.rs`) by the adapter AC-1 (craft-geom behind our `ShapeGeometry` trait, unpublished member inside this repo; our exact-decimal check stays as the wrapper), and do the engine move from fs-draw (MB-6, a move, not a rewrite) before person-typed paths are parsed
+- [ ] MUST before the editing slice: replace the own SVG path parser and geometry (`path_data.rs`) by the geometry adapter (the craft-geom crate behind our `ShapeGeometry` trait, an unpublished member inside this repo; our exact-decimal check stays as the wrapper), and move the engine of the old drawing program fs-draw into this module (a move, not a rewrite) before paths typed by a person are parsed
 - [ ] The draft `schema/whiteboard.capnp` (no consumers; own shapes and hex colours) is superseded by this module: retire it
 - [ ] Fixed source id `drawing.sample` for `data/samples.toml` (as `recipe.sample`), so the program fs-draw points to the samples instead of owning a copy
+
+- [ ] Shape kind `diamond`: the old whiteboard schema had it and this module does not (it has rect, ellipse, line, path, text, group); add it as a new shape object, or as data if the shape set becomes data
+- [ ] Take what the old drawing engine needs from the media kinds contract once fs-kernel-types has them: the SVG export is a `vector-2d` media variant of a Drawing (a `Depiction` holding a `MediaRef`), never bytes or a path in the drawing itself
 
 Prepared with the help of an AI assistant (Claude).
