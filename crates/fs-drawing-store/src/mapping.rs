@@ -34,7 +34,7 @@ pub(crate) fn object_of(
     shapes: &[SharedShape],
 ) -> StoredObject {
     StoredObject::new(
-        Envelope::new(OBJECT_TYPE, &shown(name)),
+        Envelope::new(OBJECT_TYPE, shown(name)),
         CONTENT_TYPE,
         content_of(name, canvas, shapes),
     )
