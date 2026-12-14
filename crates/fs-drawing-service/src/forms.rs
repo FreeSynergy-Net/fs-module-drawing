@@ -23,6 +23,11 @@ pub const COMMAND_LIST: &str = "drawing.list";
 /// `drawing.get`: one drawing by id (read).
 pub const COMMAND_GET: &str = "drawing.get";
 
+/// `drawing.create`: a new drawing (name, canvas, shapes).
+pub const COMMAND_CREATE: &str = "drawing.create";
+/// `drawing.edit`: changes a drawing at the revision the caller saw.
+pub const COMMAND_EDIT: &str = "drawing.edit";
+
 /// Which of its forms a key names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Served {
