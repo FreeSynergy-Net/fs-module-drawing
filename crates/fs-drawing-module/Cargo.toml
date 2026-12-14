@@ -23,6 +23,8 @@ fs-kernel-types = { version = "0.1.11", registry = "freesynergy" }
 serde = { version = "1", features = ["derive"] }
 # Import data (sample drawings, the limits) is TOML (CLAUDE.md section 8).
 toml = "0.8"
+# Exact sums and halves for outlines (the same crate the decimal of the base types stands on).
+rust_decimal = "1"
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }

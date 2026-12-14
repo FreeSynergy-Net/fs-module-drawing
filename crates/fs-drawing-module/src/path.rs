@@ -46,6 +46,10 @@ impl Shape for Path {
         Some(&self.style)
     }
 
+    fn outline(&self) -> Option<PathData> {
+        Some(self.data.clone())
+    }
+
     fn summary(&self) -> Summary {
         Summary::of(format!(
             "{} commands d {}{}",

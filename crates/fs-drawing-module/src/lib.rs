@@ -8,9 +8,12 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
+mod bounds;
 mod commands;
+mod diamond;
 mod drawing;
 mod ellipse;
+mod exact;
 mod geometry;
 mod group;
 mod ids;
@@ -22,6 +25,7 @@ mod limits;
 mod line;
 mod memory;
 mod names;
+mod outline;
 mod path;
 mod path_data;
 mod problem;
@@ -29,10 +33,13 @@ mod raw;
 mod rect;
 mod samples;
 mod shape;
+mod shape_geometry;
 mod store;
 mod words;
 
+pub use bounds::{Bounds, Reach};
 pub use commands::DrawingCommands;
+pub use diamond::Diamond;
 pub use drawing::Drawing;
 pub use ellipse::Ellipse;
 pub use geometry::{CanvasSize, Extent, Point};
@@ -43,7 +50,7 @@ pub use label::Label;
 pub use limits::DrawingLimits;
 pub use line::Segment;
 pub use memory::MemoryDrawings;
-pub use names::{DrawingId, DrawingName};
+pub use names::{DrawingId, DrawingName, Revision};
 pub use path::Path;
 pub use path_data::PathData;
 pub use problem::DrawingProblem;
@@ -51,4 +58,5 @@ pub use raw::{RawShape, ShapeKinds};
 pub use rect::Rect;
 pub use samples::Samples;
 pub use shape::{Shape, ShapeKind, SharedShape, Summary, walk};
-pub use store::{DrawingPage, Drawings, PageRequest};
+pub use shape_geometry::ShapeGeometry;
+pub use store::{DrawingEdit, DrawingPage, Drawings, PageRequest};

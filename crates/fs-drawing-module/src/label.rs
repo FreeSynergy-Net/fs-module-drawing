@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use fs_kernel_types::{BasicValue as _, Language, LanguageChain, Line, Text};
+use fs_kernel_types::{BasicValue as _, Decimal, Language, LanguageChain, Line, Text};
 
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
@@ -77,6 +77,10 @@ impl Shape for Label {
         Some(&self.style)
     }
 
+    fn numbers(&self) -> Vec<Decimal> {
+        vec![*self.at.x(), *self.at.y()]
+    }
+
     fn summary(&self) -> Summary {
         Summary::of(format!(
             "\"{}\" at {} font {}{}",
@@ -95,9 +99,12 @@ impl ShapeFactory for TextFactory {
         Label::KIND.word()
     }
 
-    fn build(&self, raw: &RawShape, _: &ShapeKinds) -> Result<SharedShape, DrawingProblem> {
+    fn build(&self, raw: &RawShape, kinds: &ShapeKinds) -> Result<SharedShape, DrawingProblem> {
         let mut words = Line::default();
         for (language, text) in &raw.text {
+            if text.len() > kinds.limits().max_text_bytes() {
+                return Err(DrawingProblem::TextTooLong);
+            }
             words.set(Some(Language::parse(language)?), Text::parse(text)?);
         }
         Ok(Arc::new(Label::new(
