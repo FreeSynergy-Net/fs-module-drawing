@@ -72,3 +72,12 @@ These are the open items for this repo.
 
 Prepared with the help of an AI assistant (Claude).
 - [x] Drop the person DEV patch (fs-module-person 48b3f64e) in the workspace `Cargo.toml` at the person 0.7.0 tag (fs-person-service 0.7.0 served; tag from C2). (2026-12-15)
+
+## Cards from the review of d2-store-io (15.12.2026)
+
+- [ ] TAG GATE: tighten-only code floors for the `fs-format-svg` limits plus a hostile test, before the tag that ships SVG import.
+- [ ] N1: `drawing.export` hands its SVG over as a blob once `ModuleRead::blob` works; today the whole text sits in the answer text.
+- [ ] N2: a typed import answer that carries the left-out list, instead of the string `drawing-imported:<n>-left-out`.
+- [ ] N3: the refusal detail of the import uses a Debug print of a value; give it its code instead.
+- [ ] N4: the sample drawings come back after a person deleted everything; keep a "seeded" mark so they are imported once only.
+- [ ] N5: the imported drawing's name is the default `Imported drawing` in `en`; the name language card above covers it.
