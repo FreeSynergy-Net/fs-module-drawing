@@ -84,3 +84,9 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] N3: the refusal detail of the import uses a Debug print of a value; give it its code instead.
 - [ ] N4: the sample drawings come back after a person deleted everything; keep a "seeded" mark so they are imported once only.
 - [ ] N5: the imported drawing's name is the default `Imported drawing` in `en`; the name language card above covers it.
+
+## Cards from the review of d3-shape-edit (15.12.2026)
+
+- [ ] N1: removing the last member of a group leaves an empty group (no frame, so it can never be placed): refuse the removal or remove the empty group too, as ONE rule in the group object.
+- [ ] N2: unit rows for `Remap` and `mapped` (a relative move after the first pair, horizontal and vertical lines, compact arc flags, a turned arc with an unequal scale).
+- [ ] N3: the command doc of `drawing.shape.place.set` says that the box of a path or text comes from the engine and may be refused as not exact.
