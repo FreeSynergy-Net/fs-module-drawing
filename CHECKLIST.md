@@ -75,7 +75,7 @@ Prepared with the help of an AI assistant (Claude).
 
 ## Cards from the review of d2-store-io (15.12.2026)
 
-- [ ] TAG GATE: tighten-only code floors for the `fs-format-svg` limits plus a hostile test, before the tag that ships SVG import.
+- [ ] TAG GATE (owner: c6): tighten-only code floors for the `fs-format-svg` limits plus a hostile test, before the tag that ships SVG import.
 - [ ] N1: `drawing.export` hands its SVG over as a blob once `ModuleRead::blob` works; today the whole text sits in the answer text.
 - [ ] N2: a typed import answer that carries the left-out list, instead of the string `drawing-imported:<n>-left-out`.
 - [ ] N3: the refusal detail of the import uses a Debug print of a value; give it its code instead.
