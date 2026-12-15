@@ -22,12 +22,12 @@ fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.1", registry
 fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy" }
 fs-kernel-module = { version = "0.7.0", registry = "freesynergy" }
 # The door (`Guarded`), the owner-only rights and how every module service starts.
-fs-rpc = { version = "0.6.7", registry = "freesynergy" }
-fs-kernel-rights = { version = "0.6.0", registry = "freesynergy" }
-fs-kernel-service-shell = { version = "0.6.7", registry = "freesynergy" }
+fs-rpc = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-rights = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-service-shell = { version = "0.7.0", registry = "freesynergy" }
 # The owner is the person "me" of the module person, asked from its service and never made up.
 fs-person-service = { version = "0.7.0", registry = "freesynergy", default-features = false, features = ["client"] }
-fs-kernel-types = { version = "0.1.11", registry = "freesynergy" }
+fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
 capnp = "0.27"
 tokio = { version = "1", features = ["rt"] }
 
