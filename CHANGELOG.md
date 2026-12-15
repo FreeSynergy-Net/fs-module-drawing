@@ -6,7 +6,8 @@ Version = tag.
 
 Working version, only lightly tested, may change.
 
-SVG import is not in 0.0.1: the service does not use fs-format-svg yet; the module and store are published, the service ships as the CI package only.
+- This tag publishes the library crates only; the program package of the service comes with the release caller (card, 0.0.2).
+SVG import is not in 0.0.1: the service does not use fs-format-svg yet; the module and store are published, the service is not published here (see below).
 
 - Path data bounds (tag gate: one path grammar): `PathBounds` carries the longest path, the most commands and the most points as data (`max_path_length`, `max_path_commands`, `max_path_points` in `data/limits.toml`), each under a code floor no profile may raise (65536 characters, 16384 commands, 32768 points; stricter allowed, weaker refused as `LimitAboveFloor`); `PathData::parse` takes the bounds object and stops at the first overrun; hostile-input and mutant-guard tests. Written with the help of Claude Sonnet 5.5 (Anthropic).
 - Pin-only wave to fs-kernel-rpc 0.7.0: fs-rpc, fs-kernel-rights, fs-kernel-service-shell 0.7.0, fs-kernel-types 0.1.13, rust-version 1.95; the rpc, interfaces and types dev patches are dropped (served); fs-person-service 0.7.0 comes from the registry, no patch and no git source remain. No code change was needed. Written with the help of Claude Sonnet 5.5 (Anthropic).
