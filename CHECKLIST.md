@@ -31,4 +31,4 @@ These are the open items for this repo.
 - [ ] Take what the old drawing engine needs from the media kinds contract once fs-kernel-types has them: the SVG export is a `vector-2d` media variant of a Drawing (a `Depiction` holding a `MediaRef`), never bytes or a path in the drawing itself
 
 Prepared with the help of an AI assistant (Claude).
-- [ ] Drop the person DEV patch (fs-module-person 48b3f64e) in the workspace `Cargo.toml` at the person 0.7.0 tag (fs-person-service 0.7.0 served; tag from C2).
+- [x] Drop the person DEV patch (fs-module-person 48b3f64e) in the workspace `Cargo.toml` at the person 0.7.0 tag (fs-person-service 0.7.0 served; tag from C2). (2026-12-15)

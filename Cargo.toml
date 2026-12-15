@@ -9,9 +9,3 @@ repository = "https://github.com/FreeSynergy-Net/fs-module-drawing"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-
-# DEV patch, dropped when fs-person-service 0.7.0 is served (tag from C2): fs-module-person unreviewed/person-release-070-r2 (48b3f64e, rpc 0.7.0 pins).
-# Form found by the starter probe: the table named by the registry index URL (a second table form is ignored).
-[patch."https://github.com/FreeSynergy-Net/fs-crates"]
-fs-person = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "48b3f64e12db0c78ec561af0c2cdc38978f0a8a6" }
-fs-person-service = { git = "https://github.com/FreeSynergy-Net/fs-module-person", rev = "48b3f64e12db0c78ec561af0c2cdc38978f0a8a6" }
