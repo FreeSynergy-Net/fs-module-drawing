@@ -7,11 +7,11 @@
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
 use fs_drawing_geometry::CraftGeometry;
-use fs_drawing_module::{CanvasSize, DrawingEdit, DrawingName, Drawings, SharedShape};
+use fs_drawing_module::{CanvasSize, DrawingEdit, DrawingName, Drawings, Revision, SharedShape};
 use fs_kernel_interfaces::module::kinds;
 use fs_kernel_interfaces::module::{Applied, Invocation, Refusal};
 
-use crate::args::{CREATE_ARGS, EDIT_ARGS, bad, collect, target};
+use crate::args::{CREATE_ARGS, EDIT_ARGS, SHAPE_ADD_ARGS, bad, collect, target};
 use crate::commands::{done, no_expect};
 use crate::core::DrawingCore;
 use crate::errors::refusal_of;
@@ -19,12 +19,28 @@ use crate::forms::refuse;
 use crate::revision::revision_of;
 
 /// The language the name of a new or renamed drawing is written in until the connection says its writer's (a card, as in `rows`).
-const WRITTEN_IN: &str = "en";
+pub(crate) const WRITTEN_IN: &str = "en";
+
+/// The revision the caller saw, from `expect`.
+fn seen_revision(c: &Invocation) -> Result<Revision, Refusal> {
+    c.expected_revision()
+        .as_ref()
+        .and_then(revision_of)
+        .ok_or_else(|| {
+            refuse(
+                kinds::BAD_ARGUMENTS,
+                format!(
+                    "{} needs the revision the caller saw in `expect`",
+                    c.command
+                ),
+            )
+        })
+}
 
 impl<R: Drawings + 'static> DrawingCore<R> {
     /// The outline of every shape (a path above all) must be read by the engine and lie within the farthest coordinate; this
     /// runs before anything is written.
-    fn admit_outlines(&self, shapes: &[SharedShape]) -> Result<(), Refusal> {
+    pub(crate) fn admit_outlines(&self, shapes: &[SharedShape]) -> Result<(), Refusal> {
         self.kinds
             .limits()
             .admit_geometry(&CraftGeometry, shapes)
@@ -60,16 +76,7 @@ impl<R: Drawings + 'static> DrawingCore<R> {
     pub(crate) async fn edit(&self, c: &Invocation) -> Result<Applied, Refusal> {
         let got = collect(&c.args, &EDIT_ARGS)?;
         let id = target(c, got.get("id"))?;
-        let seen = c
-            .expected_revision()
-            .as_ref()
-            .and_then(revision_of)
-            .ok_or_else(|| {
-                refuse(
-                    kinds::BAD_ARGUMENTS,
-                    "drawing.edit needs the revision the caller saw in `expect`",
-                )
-            })?;
+        let seen = seen_revision(c)?;
         let named = |p: &str| got.get(p).filter(|t| !t.trim().is_empty());
         let mut change = DrawingEdit::default();
         if let Some(name) = named("name") {
@@ -97,5 +104,37 @@ impl<R: Drawings + 'static> DrawingCore<R> {
             .await
             .map_err(|e| refusal_of(&e))?;
         Ok(done(edited.id().as_str(), "drawing-edited"))
+    }
+
+    pub(crate) async fn shape_add(&self, c: &Invocation) -> Result<Applied, Refusal> {
+        let got = collect(&c.args, &SHAPE_ADD_ARGS)?;
+        let id = target(c, got.get("id"))?;
+        let seen = seen_revision(c)?;
+        let added = self
+            .kinds
+            .read(got.get("shapes").map_or("", String::as_str))
+            .map_err(|e| refusal_of(&e))?;
+        if added.is_empty() {
+            return Err(bad("shapes", "names no shape to add"));
+        }
+        let mut all = self
+            .drawings
+            .get(&id)
+            .await
+            .map_err(|e| refusal_of(&e))?
+            .shapes()
+            .to_vec();
+        all.extend(added);
+        self.admit_outlines(&all)?;
+        let change = DrawingEdit {
+            shapes: Some(all),
+            ..DrawingEdit::default()
+        };
+        let edited = self
+            .drawings
+            .edit(&id, seen, change)
+            .await
+            .map_err(|e| refusal_of(&e))?;
+        Ok(done(edited.id().as_str(), "shape-added"))
     }
 }

@@ -28,6 +28,13 @@ pub const COMMAND_CREATE: &str = "drawing.create";
 /// `drawing.edit`: changes a drawing at the revision the caller saw.
 pub const COMMAND_EDIT: &str = "drawing.edit";
 
+/// `drawing.shape.add`: shapes added to the end of a drawing at the revision the caller saw.
+pub const COMMAND_SHAPE_ADD: &str = "drawing.shape.add";
+/// `drawing.import`: a new drawing from the text of an SVG file.
+pub const COMMAND_IMPORT: &str = "drawing.import";
+/// `drawing.export`: one drawing as SVG text.
+pub const COMMAND_EXPORT: &str = "drawing.export";
+
 /// Which of its forms a key names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Served {

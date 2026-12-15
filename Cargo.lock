@@ -740,6 +740,8 @@ dependencies = [
  "fs-drawing-geometry",
  "fs-drawing-module",
  "fs-drawing-store",
+ "fs-format-svg",
+ "fs-kernel-formats",
  "fs-kernel-interfaces",
  "fs-kernel-module",
  "fs-kernel-rights",
@@ -748,9 +750,11 @@ dependencies = [
  "fs-objects",
  "fs-person-service",
  "fs-rpc",
+ "serde",
  "serde_json",
  "tempfile",
  "tokio",
+ "toml 0.8.23",
 ]
 
 [[package]]

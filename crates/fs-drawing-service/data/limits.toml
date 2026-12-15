@@ -1,0 +1,11 @@
+# The bounds of the service of the drawing module (data, replaceable by a settings profile; nothing picks its own profile).
+[page]
+# Drawings on a page when the caller names none, and the most.
+default = 100
+max = 500
+
+[import]
+# Most bytes of an SVG text one `drawing.import` takes (the format has a bound of its own; the lower one wins).
+max_bytes = 4194304
+# Most things one import may make (the drawing itself, every shape and every group).
+max_made = 1000

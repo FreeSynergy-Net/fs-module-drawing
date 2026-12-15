@@ -10,6 +10,7 @@
 #![allow(clippy::unused_async_trait_impl)] // the trait is async, some methods have nothing to await
 
 use fs_drawing_module::{DrawingId, DrawingLimits, Drawings, PageRequest, ShapeKinds};
+use fs_format_svg::SvgFormat;
 use fs_kernel_interfaces::module::kinds;
 use fs_kernel_interfaces::module::{
     Applied, Blob, ChangeFeed, ChangePage, ChangesQuery, ClearedRevert, Context, Declaration,
@@ -21,8 +22,8 @@ use fs_kernel_types::Utc;
 use crate::catalog::declared;
 use crate::errors::refusal_of;
 use crate::forms::{
-    COMMAND_CREATE, COMMAND_EDIT, COMMAND_GET, COMMAND_LIST, LEVEL, PROVIDER, Served, refuse,
-    served,
+    COMMAND_CREATE, COMMAND_EDIT, COMMAND_EXPORT, COMMAND_GET, COMMAND_IMPORT, COMMAND_LIST,
+    COMMAND_SHAPE_ADD, LEVEL, PROVIDER, Served, refuse, served,
 };
 use crate::limits::Limits;
 use crate::rows::{row, whole};
@@ -33,6 +34,7 @@ pub struct DrawingCore<R> {
     pub(crate) limits: Limits,
     pub(crate) kinds: ShapeKinds,
     rules: Box<dyn RightsRules>,
+    pub(crate) svg: SvgFormat,
     declared: Declaration,
 }
 
@@ -45,6 +47,7 @@ impl<R: Drawings + 'static> DrawingCore<R> {
             limits,
             kinds: ShapeKinds::standard(DrawingLimits::standard()),
             rules,
+            svg: SvgFormat::standard(),
             declared: declared(),
         }
     }
@@ -152,6 +155,9 @@ impl<R: Drawings + 'static> ModuleCore for DrawingCore<R> {
             COMMAND_GET => self.get(c).await,
             COMMAND_CREATE => self.create(c).await,
             COMMAND_EDIT => self.edit(c).await,
+            COMMAND_SHAPE_ADD => self.shape_add(c).await,
+            COMMAND_IMPORT => self.import(c).await,
+            COMMAND_EXPORT => self.export(c).await,
             other => Err(refuse(
                 kinds::UNKNOWN_COMMAND,
                 format!("no command {other:?}"),

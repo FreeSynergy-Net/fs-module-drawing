@@ -126,7 +126,8 @@
           "en": "Create a drawing: a name, the canvas width and height (exact decimal numbers above zero) and, if wanted, its shapes as [[shape]] entries in TOML (kind rect, ellipse, diamond, line, path, text or group; every number exact; a style only by name like stroke.default). The rules of the module apply: at most the allowed number of shapes, nesting and path length, no coordinate beyond the farthest allowed, one id per shape. The answer is the id of the new drawing; it is at its first revision.",
           "de": "Legt eine Zeichnung an: einen Namen, Breite und Hoehe der Zeichenflaeche (exakte Dezimalzahlen ueber null) und, wenn gewuenscht, ihre Formen als [[shape]]-Eintraege in TOML (kind rect, ellipse, diamond, line, path, text oder group; jede Zahl exakt; ein Stil nur mit Namen wie stroke.default). Es gelten die Regeln des Moduls: hoechstens die erlaubte Zahl an Formen, Verschachtelung und Pfadlaenge, keine Koordinate jenseits der erlaubten, eine Id je Form. Die Antwort ist die Id der neuen Zeichnung; sie ist in ihrer ersten Fassung."
         }
-      }
+      },
+      "import": true
     },
     {
       "capability": "drawing.edit",
@@ -188,6 +189,102 @@
         "text": {
           "en": "Change a drawing: the name, the canvas (width and height together) and/or all of its shapes (as [[shape]] entries in TOML, replacing the old ones). What is not named stays. The revision the caller saw (the revision of the row or record that showed it) is required, carried in the expect slot of the call: if the drawing changed since, nothing is written and the call answers conflict (409) with the revision it has now. The rules of the module apply.",
           "de": "Aendert eine Zeichnung: den Namen, die Zeichenflaeche (Breite und Hoehe zusammen) und/oder alle ihre Formen (als [[shape]]-Eintraege in TOML, sie ersetzen die alten). Was nicht genannt ist, bleibt. Die Fassung, die der Aufrufer sah (die revision der Zeile oder des Eintrags, der sie zeigte), ist Pflicht und steht im Feld expect des Aufrufs: hat sich die Zeichnung seither geaendert, wird nichts geschrieben und der Aufruf antwortet conflict (409) mit der jetzigen Fassung. Es gelten die Regeln des Moduls."
+        }
+      }
+    },
+    {
+      "capability": "drawing.shape.add",
+      "object": "Drawing",
+      "activity": "Add",
+      "call": "FormSource.invoke",
+      "label": "drawing.cmd.shape-add",
+      "access": "write",
+      "expect": "required",
+      "import": true,
+      "one_of": [
+        [
+          "id",
+          "record"
+        ]
+      ],
+      "params": [
+        {
+          "path": "id",
+          "type": "text",
+          "label": "drawing.param.id",
+          "hint": "drawing.hint.id",
+          "order": 1
+        },
+        {
+          "path": "shapes",
+          "type": "multiline",
+          "label": "drawing.shapes",
+          "hint": "drawing.hint.add-shapes",
+          "order": 2,
+          "required": true,
+          "group": "drawing.group.shapes"
+        }
+      ],
+      "help": {
+        "topic": "drawing-shape-add",
+        "text": {
+          "en": "Add shapes to the end of a drawing, on its top level, as [[shape]] entries in TOML (the same form as drawing.create). The revision the caller saw is required in the expect slot; if the drawing changed since, nothing is written and the call answers conflict (409). The rules of the module apply to the whole drawing, so a drawing never goes beyond them.",
+          "de": "Haengt Formen am Ende einer Zeichnung an (oberste Ebene), als [[shape]]-Eintraege in TOML (dieselbe Form wie bei drawing.create). Die Fassung, die der Aufrufer sah, ist Pflicht und steht im Feld expect; hat sich die Zeichnung seither geaendert, wird nichts geschrieben und der Aufruf antwortet conflict (409). Die Regeln des Moduls gelten fuer die ganze Zeichnung, sie geht also nie darueber hinaus."
+        }
+      }
+    },
+    {
+      "capability": "drawing.import",
+      "object": "Drawing",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "label": "drawing.cmd.import",
+      "access": "write",
+      "params": [
+        {
+          "path": "svg",
+          "type": "multiline",
+          "label": "drawing.param.svg",
+          "hint": "drawing.hint.svg",
+          "order": 1,
+          "required": true
+        }
+      ],
+      "help": {
+        "topic": "drawing-import",
+        "text": {
+          "en": "Make a new drawing from the text of an SVG file. The text is untrusted: it is read under fixed bounds (size, depth, element count; no document type, no script, nothing fetched), only what maps to a shape of this module is carried, and whatever is left out is counted in the answer (drawing-imported:<n>-left-out). The words it asks for are drawing.create and drawing.shape.add, checked against this declaration before anything is made; the whole drawing is made in ONE write under the rules of the module, so a refused file leaves nothing behind. The answer is the id of the new drawing.",
+          "de": "Legt aus dem Text einer SVG-Datei eine neue Zeichnung an. Der Text gilt als nicht vertrauenswuerdig: er wird unter festen Grenzen gelesen (Groesse, Tiefe, Zahl der Elemente; keine Dokumenttyp-Angabe, kein Skript, nichts wird geladen), nur was auf eine Form dieses Moduls passt, wird uebernommen, und was ausgelassen wird, zaehlt die Antwort (drawing-imported:<n>-left-out). Die Worte, die er braucht, sind drawing.create und drawing.shape.add; sie werden vor allem anderen gegen diese Deklaration geprueft; die ganze Zeichnung entsteht in EINEM Schreibvorgang unter den Regeln des Moduls, eine abgelehnte Datei hinterlaesst also nichts. Die Antwort ist die Id der neuen Zeichnung."
+        }
+      }
+    },
+    {
+      "capability": "drawing.export",
+      "object": "Drawing",
+      "activity": "Read",
+      "call": "FormSource.invoke",
+      "label": "drawing.cmd.export",
+      "access": "read",
+      "one_of": [
+        [
+          "id",
+          "record"
+        ]
+      ],
+      "params": [
+        {
+          "path": "id",
+          "type": "text",
+          "label": "drawing.param.id",
+          "hint": "drawing.hint.id",
+          "order": 1
+        }
+      ],
+      "help": {
+        "topic": "drawing-export",
+        "text": {
+          "en": "Write one drawing as SVG. The answer is its record and the SVG text itself (every text a person typed is escaped, the same drawing gives the same bytes). The text is only the SVG. Nothing is changed.",
+          "de": "Schreibt eine Zeichnung als SVG. Die Antwort ist ihr Datensatz und der SVG-Text selbst (jeder von einem Menschen getippte Text wird maskiert, dieselbe Zeichnung gibt dieselben Bytes). Der Text ist nur das SVG. Es wird nichts geaendert."
         }
       }
     }
