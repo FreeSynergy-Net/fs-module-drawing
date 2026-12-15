@@ -6,11 +6,11 @@
 
 use fs_kernel_types::Decimal;
 
-use crate::{Extent, PathData, Point, exact};
+use crate::{Extent, PathBounds, PathData, Point, exact};
 
-/// A path made from text we wrote ourselves: no length rule applies, the syntax is checked all the same.
+/// A path made from text we wrote ourselves: only the floors apply, the syntax is checked all the same.
 fn data(text: &str) -> Option<PathData> {
-    PathData::parse(text, usize::MAX).ok()
+    PathData::parse(text, &PathBounds::floor()).ok()
 }
 
 /// The frame as a rectangle, or (with `rhombus`) as the diamond that touches the middle of each side.

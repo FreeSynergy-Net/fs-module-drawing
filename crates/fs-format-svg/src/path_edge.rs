@@ -79,5 +79,5 @@ pub(crate) fn clean(d: &str, limits: &DrawingLimits) -> Result<PathData, String>
             text.word("Z");
         }
     }
-    PathData::parse(&text.out, limits.max_path_length()).map_err(|e| e.to_string())
+    PathData::parse(&text.out, &limits.path_bounds()).map_err(|e| e.to_string())
 }

@@ -28,6 +28,8 @@ pub enum DrawingProblem {
     ShapeIdTwice(String),
     /// Path data that is empty, too long or not made of path commands and numbers.
     PathBad(String),
+    /// A configured limit above its code floor (or zero): stricter limits are allowed, weaker never.
+    LimitAboveFloor(String),
     /// More shapes than the rules of the module allow.
     TooManyShapes,
     /// Groups nested deeper than the rules of the module allow.
@@ -72,6 +74,7 @@ impl fmt::Display for DrawingProblem {
             Self::ShapeIdBad => f.write_str("a shape id must be one word without blanks"),
             Self::ShapeIdTwice(id) => write!(f, "the shape id {id} is used twice"),
             Self::PathBad(why) => write!(f, "the path data is not valid: {why}"),
+            Self::LimitAboveFloor(what) => write!(f, "the limit is above its floor: {what}"),
             Self::TooManyShapes => f.write_str("the drawing has more shapes than allowed"),
             Self::TooDeep => f.write_str("the groups are nested deeper than allowed"),
             Self::ShapeKindUnknown(k) => write!(f, "no shape kind \"{k}\""),

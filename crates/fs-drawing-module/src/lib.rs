@@ -52,7 +52,7 @@ pub use line::Segment;
 pub use memory::MemoryDrawings;
 pub use names::{DrawingId, DrawingName, Revision};
 pub use path::Path;
-pub use path_data::PathData;
+pub use path_data::{PathBounds, PathData};
 pub use problem::DrawingProblem;
 pub use raw::{RawShape, ShapeKinds};
 pub use rect::Rect;

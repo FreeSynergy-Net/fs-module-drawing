@@ -133,7 +133,7 @@ fn line(node: &Node, format: &SvgFormat, depth: usize, page: &mut Page) -> Resul
 
 fn path(node: &Node, format: &SvgFormat, depth: usize, page: &mut Page) -> Result<(), String> {
     let d = field(node, "d").ok_or("d is missing")?;
-    PathData::parse(d, format.drawing().max_path_length()).map_err(|e| e.to_string())?;
+    PathData::parse(d, &format.drawing().path_bounds()).map_err(|e| e.to_string())?;
     let rest = common(node, format, page, false);
     element(
         page,

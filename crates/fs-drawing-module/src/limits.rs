@@ -8,11 +8,11 @@ use serde::Deserialize;
 
 use crate::exact;
 use crate::words::unreadable;
-use crate::{DrawingProblem, ShapeGeometry, SharedShape, shape::walk};
+use crate::{DrawingProblem, PathBounds, ShapeGeometry, SharedShape, shape::walk};
 
 const STANDARD: &str = include_str!("../data/limits.toml");
 
-/// How many shapes, how deep and how long a path may be.
+/// How many shapes, how deep and how long (and how many commands and points) a path may be.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct DrawingLimits {
     #[serde(rename = "max_shapes")]
@@ -21,6 +21,10 @@ pub struct DrawingLimits {
     depth: usize,
     #[serde(rename = "max_path_length")]
     path_length: usize,
+    #[serde(rename = "max_path_commands")]
+    path_commands: usize,
+    #[serde(rename = "max_path_points")]
+    path_points: usize,
     #[serde(rename = "max_coordinate")]
     coordinate: String,
     #[serde(rename = "max_text_bytes")]
@@ -42,7 +46,9 @@ impl DrawingLimits {
     /// # Errors
     /// [`DrawingProblem::Data`] when the text does not read.
     pub fn read(text: &str) -> Result<Self, DrawingProblem> {
-        toml::from_str(text).map_err(|why| unreadable("limits", why))
+        let read: Self = toml::from_str(text).map_err(|why| unreadable("limits", why))?;
+        PathBounds::new(read.path_length, read.path_commands, read.path_points)?; // a value above a floor is refused
+        Ok(read)
     }
 
     /// The most shapes of one drawing, counting the shapes inside groups.
@@ -61,6 +67,28 @@ impl DrawingLimits {
     #[must_use]
     pub fn max_path_length(&self) -> usize {
         self.path_length
+    }
+
+    /// The most commands of one path.
+    #[must_use]
+    pub fn max_path_commands(&self) -> usize {
+        self.path_commands
+    }
+
+    /// The most points of one path.
+    #[must_use]
+    pub fn max_path_points(&self) -> usize {
+        self.path_points
+    }
+
+    /// The bounds of one path as one object (always within the floors: [`Self::read`] refuses anything else).
+    ///
+    /// # Panics
+    /// Never: the values were checked against the floors when the limits were read.
+    #[must_use]
+    pub fn path_bounds(&self) -> PathBounds {
+        PathBounds::new(self.path_length, self.path_commands, self.path_points)
+            .expect("checked when read")
     }
 
     /// The longest text of one text shape, in bytes (one language).

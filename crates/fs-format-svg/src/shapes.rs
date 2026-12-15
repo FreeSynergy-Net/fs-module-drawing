@@ -145,7 +145,7 @@ fn poly(node: Node<'_, '_>, limits: &DrawingLimits, closed: bool) -> Result<Fiel
     if closed {
         data.push_str(" Z");
     }
-    PathData::parse(&data, limits.max_path_length()).map_err(|e| e.to_string())?;
+    PathData::parse(&data, &limits.path_bounds()).map_err(|e| e.to_string())?;
     Ok(Fields {
         kind: "path",
         values: vec![("d", data)],

@@ -3,8 +3,8 @@
 //! Pattern: Specification (tests) - what a value refuses is checked where it is made.
 
 use fs_drawing_module::{
-    CanvasSize, DrawingCommands, DrawingKind, DrawingProblem, Extent, PathData, Point, ShapeId,
-    StyleName,
+    CanvasSize, DrawingCommands, DrawingKind, DrawingLimits, DrawingProblem, Extent, PathBounds,
+    PathData, Point, ShapeId, StyleName,
 };
 use fs_kernel_types::KindName;
 
@@ -80,9 +80,9 @@ fn numbers_are_exact_and_extents_positive() {
 
 #[test]
 fn path_data_is_checked_at_the_edge() {
-    let ok = PathData::parse("M 10 10 L 20 20.5 H 30 Z", 100).unwrap();
+    let ok = PathData::parse("M 10 10 L 20 20.5 H 30 Z", &PathBounds::floor()).unwrap();
     assert_eq!(ok.commands(), 4);
-    assert!(PathData::parse("M10-5L1,2", 100).is_ok());
+    assert!(PathData::parse("M10-5L1,2", &PathBounds::floor()).is_ok());
     for bad in [
         "",
         "L 1 2",
@@ -94,11 +94,14 @@ fn path_data_is_checked_at_the_edge() {
         "1 2",
     ] {
         assert!(
-            matches!(PathData::parse(bad, 100), Err(DrawingProblem::PathBad(_))),
+            matches!(
+                PathData::parse(bad, &PathBounds::floor()),
+                Err(DrawingProblem::PathBad(_))
+            ),
             "{bad}"
         );
     }
-    assert!(PathData::parse("M 1 2 L 3 4", 5).is_err());
+    assert!(PathData::parse("M 1 2 L 3 4", &PathBounds::new(5, 10, 10).unwrap()).is_err());
 }
 
 #[test]
@@ -124,7 +127,6 @@ height = "20""#,
 // at every entry. Adapted: exact decimals, so "finite" cannot fail any more and the limit is data (`max_coordinate`).
 #[test]
 fn a_number_beyond_the_farthest_coordinate_is_refused_either_side() {
-    use fs_drawing_module::DrawingLimits;
     use fs_kernel_types::Decimal;
     let limits = DrawingLimits::standard();
     for fine in ["0", "1000000000000000", "-1000000000000000", "0.000000001"] {
@@ -171,4 +173,55 @@ fn a_text_over_the_limit_is_refused() {
     ))
     .unwrap();
     assert_eq!(kinds.build(&raw).err(), Some(DrawingProblem::TextTooLong));
+}
+
+#[test]
+fn limits_above_a_floor_are_refused_when_read() {
+    let with = |length: usize, commands: usize, points: usize| {
+        format!(
+            "max_shapes = 5\nmax_depth = 2\nmax_path_length = {length}\nmax_path_commands = {commands}\nmax_path_points = {points}\nmax_coordinate = \"1000\"\nmax_text_bytes = 100\n"
+        )
+    };
+    assert!(
+        DrawingLimits::read(&with(65_536, 16_384, 32_768)).is_ok(),
+        "the floor itself is allowed"
+    );
+    assert!(
+        DrawingLimits::read(&with(10, 5, 5)).is_ok(),
+        "stricter is allowed"
+    );
+    for (l, c, p) in [(65_537, 5, 5), (10, 16_385, 5), (10, 5, 32_769)] {
+        assert!(
+            matches!(
+                DrawingLimits::read(&with(l, c, p)),
+                Err(DrawingProblem::LimitAboveFloor(_))
+            ),
+            "{l} {c} {p}"
+        );
+    }
+    let standard = DrawingLimits::standard().path_bounds();
+    assert!(
+        standard.longest() <= 65_536
+            && standard.commands() <= 16_384
+            && standard.points() <= 32_768
+    );
+}
+
+#[test]
+fn a_hostile_path_is_refused_by_the_standard_limits() {
+    let bounds = DrawingLimits::standard().path_bounds();
+    let long = format!("M 0 0 {}", "L 1 1 ".repeat(5_000));
+    let commands = format!("M 0 0 {}", "Z ".repeat(bounds.commands()));
+    let points = format!("M 0 0 L {}", "1 1 ".repeat(bounds.points()));
+    for hostile in [
+        long,
+        commands,
+        points,
+        "M ".to_owned() + &"9".repeat(100_000),
+    ] {
+        assert!(matches!(
+            PathData::parse(&hostile, &bounds),
+            Err(DrawingProblem::PathBad(_))
+        ));
+    }
 }

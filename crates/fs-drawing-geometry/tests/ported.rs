@@ -11,8 +11,8 @@
 
 use fs_drawing_geometry::CraftGeometry;
 use fs_drawing_module::{
-    Diamond, DrawingLimits, DrawingProblem, Ellipse, Extent, Group, PathData, Point, Reach, Rect,
-    ShapeGeometry, ShapeId, SharedShape, StyleName,
+    Diamond, DrawingLimits, DrawingProblem, Ellipse, Extent, Group, PathBounds, PathData, Point,
+    Reach, Rect, ShapeGeometry, ShapeId, SharedShape, StyleName,
 };
 use proptest::prelude::*;
 use std::sync::Arc;
@@ -29,7 +29,7 @@ fn path(data: &str) -> SharedShape {
     Arc::new(fs_drawing_module::Path::new(
         id("p"),
         style(),
-        PathData::parse(data, 4096).unwrap(),
+        PathData::parse(data, &PathBounds::floor()).unwrap(),
     ))
 }
 

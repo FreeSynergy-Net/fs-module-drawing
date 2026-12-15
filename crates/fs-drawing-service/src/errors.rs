@@ -26,6 +26,7 @@ pub(crate) fn refusal_of(why: &DrawingProblem) -> Refusal {
         | DrawingProblem::ShapeIdBad
         | DrawingProblem::ShapeIdTwice(_)
         | DrawingProblem::PathBad(_)
+        | DrawingProblem::LimitAboveFloor(_)
         | DrawingProblem::TooManyShapes
         | DrawingProblem::TooDeep
         | DrawingProblem::ShapeKindUnknown(_)

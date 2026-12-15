@@ -5,6 +5,10 @@ max_shapes = 500
 max_depth = 8
 # Longest path data of one path shape, in characters.
 max_path_length = 4096
+# Most commands in one path shape (code floor 16384: a profile may be stricter, never weaker).
+max_path_commands = 1024
+# Most points (end points and control points) in one path shape (code floor 32768, tighten-only).
+max_path_points = 2048
 # Farthest coordinate or size from zero, either side (exact decimal as text): from fs-draw (MAX_COORD), so sums and boxes stay far inside any engine's numbers.
 max_coordinate = "1000000000000000"
 # Longest text of one text shape, in bytes, per language (from fs-draw, MAX_TEXT_BYTES).

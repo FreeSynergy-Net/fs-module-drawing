@@ -82,7 +82,7 @@ impl ShapeFactory for PathFactory {
         Ok(Arc::new(Path::new(
             ShapeId::parse(&raw.id)?,
             raw.styled()?,
-            PathData::parse(raw.need("d")?, kinds.limits().max_path_length())?,
+            PathData::parse(raw.need("d")?, &kinds.limits().path_bounds())?,
         )))
     }
 }

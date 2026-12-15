@@ -65,7 +65,7 @@ These are the open items for this repo.
 - [ ] Cargo-deny source line for the craft-libs git source in `fs-tool-release` configs/deny.toml (landing separately); Windows job must show `fs-format-svg` green.
 
 - [ ] Before the first tag that ships the SVG import (not 0.0.1: the service does not use `fs-format-svg` yet): the bounds of the SVG import (`data/limits.toml` of fs-format-svg) are a security bound without floors in code: add tighten-only floors, as the relay profile of the broadcast module has
-- [ ] Before the first tag of the drawing module: one path grammar for the edit commands and the import (craft's parser behind our trait), the own `path_data.rs` out of the path typed by a person
+- [ ] Before the first tag of the drawing module: one path grammar for the edit commands and the import (craft's parser behind our trait), the own `path_data.rs` out of the path typed by a person (2026-12-15: the own parser now has bounds as data with code floors for length, commands and points, and hostile-input tests; left: the swap itself, as V1 card above)
 - [ ] Export of person text with characters that are invalid in XML (control characters U+0000 to U+001F except tab, line feed and carriage return) gives an unreadable file: refuse or drop them with a left-out note, and add a test row
 - [ ] Before V1: full review of the SVG import with mutants (parser adapter on hostile input)
 - [ ] FULL review and mutation tests before V1 (whole module, store and service; security finished state, CLAUDE.md section 4 hard limit 2)
