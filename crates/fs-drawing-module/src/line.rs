@@ -10,7 +10,8 @@ use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
 use crate::{
-    DrawingProblem, PathData, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary,
+    Bounds, DrawingProblem, PathData, Point, Remap, Shape, ShapeId, ShapeKind, SharedShape,
+    StyleName, Summary,
 };
 
 /// A straight line.
@@ -71,6 +72,19 @@ impl Shape for Segment {
                 ("y2", self.to.y().to_string()),
             ],
         )
+    }
+
+    fn frame(&self) -> Option<Bounds> {
+        outline::frame_between(&self.from, &self.to)
+    }
+
+    fn mapped(&self, map: &Remap) -> Result<SharedShape, DrawingProblem> {
+        Ok(Arc::new(Segment::new(
+            self.id.clone(),
+            self.style.clone(),
+            map.point(&self.from)?,
+            map.point(&self.to)?,
+        )))
     }
 
     fn summary(&self) -> Summary {

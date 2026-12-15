@@ -30,6 +30,10 @@ pub const COMMAND_EDIT: &str = "drawing.edit";
 
 /// `drawing.shape.add`: shapes added to the end of a drawing at the revision the caller saw.
 pub const COMMAND_SHAPE_ADD: &str = "drawing.shape.add";
+/// `drawing.shape.place.set`: one shape put at a frame (move and resize in one), at the revision the caller saw.
+pub const COMMAND_SHAPE_PLACE: &str = "drawing.shape.place.set";
+/// `drawing.shape.remove`: one shape (a group with everything in it) taken away, at the revision the caller saw.
+pub const COMMAND_SHAPE_REMOVE: &str = "drawing.shape.remove";
 /// `drawing.import`: a new drawing from the text of an SVG file.
 pub const COMMAND_IMPORT: &str = "drawing.import";
 /// `drawing.export`: one drawing as SVG text.

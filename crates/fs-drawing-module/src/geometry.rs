@@ -76,6 +76,17 @@ impl Extent {
         Ok(Self { width, height })
     }
 
+    /// An extent from two numbers that are exact already.
+    ///
+    /// # Errors
+    /// [`DrawingProblem::ExtentNotPositive`] when one is zero or negative.
+    pub fn exact(width: Decimal, height: Decimal) -> Result<Self, DrawingProblem> {
+        if width.is_zero() || width.is_negative() || height.is_zero() || height.is_negative() {
+            return Err(DrawingProblem::ExtentNotPositive);
+        }
+        Ok(Self { width, height })
+    }
+
     /// The width.
     #[must_use]
     pub fn width(&self) -> &Decimal {

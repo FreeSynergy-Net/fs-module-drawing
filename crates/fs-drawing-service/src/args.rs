@@ -21,6 +21,10 @@ pub(crate) const CREATE_ARGS: [&str; 4] = ["name", "width", "height", "shapes"];
 pub(crate) const EDIT_ARGS: [&str; 5] = ["id", "name", "width", "height", "shapes"];
 /// The arguments `drawing.shape.add` takes.
 pub(crate) const SHAPE_ADD_ARGS: [&str; 2] = ["id", "shapes"];
+/// The arguments `drawing.shape.place.set` takes: the drawing, the shape and its whole frame.
+pub(crate) const PLACE_ARGS: [&str; 6] = ["id", "shape", "x", "y", "width", "height"];
+/// The arguments `drawing.shape.remove` takes.
+pub(crate) const REMOVE_ARGS: [&str; 2] = ["id", "shape"];
 /// The arguments `drawing.import` takes.
 pub(crate) const IMPORT_ARGS: [&str; 1] = ["svg"];
 /// The arguments `drawing.export` takes.

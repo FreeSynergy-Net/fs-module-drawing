@@ -14,6 +14,7 @@ use crate::DrawingProblem;
 
 mod bounds;
 mod commands;
+mod mapped;
 
 pub use bounds::PathBounds;
 use commands::arity;

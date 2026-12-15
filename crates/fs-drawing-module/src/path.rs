@@ -6,7 +6,9 @@ use std::sync::Arc;
 
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
-use crate::{DrawingProblem, PathData, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary};
+use crate::{
+    DrawingProblem, PathData, Remap, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary,
+};
 
 /// A path.
 #[derive(Clone, Debug)]
@@ -59,6 +61,14 @@ impl Shape for Path {
                 ("d", self.data.to_string()),
             ],
         )
+    }
+
+    fn mapped(&self, map: &Remap) -> Result<SharedShape, DrawingProblem> {
+        Ok(Arc::new(Self::new(
+            self.id.clone(),
+            self.style.clone(),
+            self.data.mapped(map)?,
+        )))
     }
 
     fn summary(&self) -> Summary {

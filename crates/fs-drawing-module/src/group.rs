@@ -7,7 +7,7 @@ use std::sync::Arc;
 
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
-use crate::{DrawingProblem, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary};
+use crate::{DrawingProblem, Remap, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary};
 
 /// A group of shapes.
 #[derive(Clone, Debug)]
@@ -56,6 +56,27 @@ impl Shape for Group {
             self.members.len(),
             styled(self.style())
         ))
+    }
+
+    fn mapped(&self, map: &Remap) -> Result<SharedShape, DrawingProblem> {
+        let members = self
+            .members
+            .iter()
+            .map(|m| m.mapped(map))
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(Arc::new(Self::new(
+            self.id.clone(),
+            self.style.clone(),
+            members,
+        )))
+    }
+
+    fn holding(&self, members: Vec<SharedShape>) -> Option<SharedShape> {
+        Some(Arc::new(Self::new(
+            self.id.clone(),
+            self.style.clone(),
+            members,
+        )))
     }
 
     fn children(&self) -> &[SharedShape] {

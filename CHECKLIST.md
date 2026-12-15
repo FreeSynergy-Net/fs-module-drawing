@@ -9,6 +9,9 @@ These are the open items for this repo.
 
 ## Open after slice D1
 
+- [x] Per-shape editing (D3, 2026-12-15, branch `unreviewed/d3-shape-edit`): `drawing.shape.place.set` (one shape at a whole frame x/y/width/height: move and resize in one command, a path or line is scaled about its box, a group takes its children along) and `drawing.shape.remove` (a group goes with its children), both with the expected revision and the whole drawing re-admitted; open: the box of a path with curves comes from the f64 engine, so a resize of it may be refused as inexact (card below)
+- [ ] `drawing.shape.order` (z-order: front, back, forward, backward of one shape) as the next per-shape command, then align and distribute over several shapes
+- [ ] A path with curves or arcs has a box found by the f64 engine, so resizing it can be refused as "no exact decimal"; give `PathData` an exact box (control points hull for lines, exact extremes for curves) or accept the hull
 - [x] Editing: `drawing.create` / `drawing.edit` (with the expected revision) (2026-12-14, MB-6 stage 1; on the branch until it lands). Merge per property is the next card.
 - [x] Store over fs-objects (crate `fs-drawing-store`, a second implementation of the port `Drawings`, run by the kit rows that start from `create`) (2026-12-14, MB-6 stage 1).
 - [ ] SVG import and export (`fs-format-svg`; ArtCraft adapter AC-2 as an UNPUBLISHED member inside this repo, behind our traits, cut CUT-artcraft-adapters).

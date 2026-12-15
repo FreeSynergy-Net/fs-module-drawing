@@ -53,6 +53,14 @@ pub enum DrawingProblem {
         /// The revision the drawing has now.
         current: crate::Revision,
     },
+    /// No shape of the drawing has this id.
+    ShapeNotFound(String),
+    /// The shape has no box of its own (a text), so no frame can be given to it.
+    ShapeUnplaceable(String),
+    /// A flat box (no width or no height) cannot be given a width or height it does not have.
+    FrameFlat,
+    /// A scale whose result is not a finite decimal: it would have to be rounded.
+    NotExact(String),
     /// The store itself failed; nothing was changed.
     Unavailable(String),
 }
@@ -91,6 +99,10 @@ impl fmt::Display for DrawingProblem {
                     current.number()
                 )
             }
+            Self::ShapeNotFound(id) => write!(f, "no shape {id} on the drawing"),
+            Self::ShapeUnplaceable(id) => write!(f, "the shape {id} has no box to place"),
+            Self::FrameFlat => f.write_str("a flat shape cannot be given a size it does not have"),
+            Self::NotExact(sum) => write!(f, "{sum} is no exact decimal (it would be rounded)"),
             Self::Unavailable(why) => write!(f, "the store failed: {why}"),
         }
     }

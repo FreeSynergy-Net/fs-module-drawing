@@ -10,8 +10,8 @@ use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
 use crate::{
-    DrawingProblem, Extent, PathData, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName,
-    Summary,
+    Bounds, DrawingProblem, Extent, PathData, Point, Remap, Shape, ShapeId, ShapeKind, SharedShape,
+    StyleName, Summary,
 };
 
 /// An ellipse.
@@ -72,6 +72,22 @@ impl Shape for Ellipse {
                 ("ry", self.radii.height().to_string()),
             ],
         )
+    }
+
+    fn frame(&self) -> Option<Bounds> {
+        outline::frame_around(&self.center, &self.radii)
+    }
+
+    fn mapped(&self, map: &Remap) -> Result<SharedShape, DrawingProblem> {
+        Ok(Arc::new(Ellipse::new(
+            self.id.clone(),
+            self.style.clone(),
+            map.point(&self.center)?,
+            Extent::exact(
+                map.across(self.radii.width())?,
+                map.down(self.radii.height())?,
+            )?,
+        )))
     }
 
     fn summary(&self) -> Summary {

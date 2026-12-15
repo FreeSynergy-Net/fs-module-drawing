@@ -6,7 +6,7 @@
 
 use fs_kernel_types::Decimal;
 
-use crate::{Extent, PathBounds, PathData, Point, exact};
+use crate::{Bounds, Extent, PathBounds, PathData, Point, exact};
 
 /// A path made from text we wrote ourselves: only the floors apply, the syntax is checked all the same.
 fn data(text: &str) -> Option<PathData> {
@@ -53,4 +53,36 @@ pub(crate) fn of_segment(from: &Point, to: &Point) -> Option<PathData> {
 /// The four numbers of a place and an extent.
 pub(crate) fn frame_numbers(at: &Point, extent: &Extent) -> Vec<Decimal> {
     vec![*at.x(), *at.y(), *extent.width(), *extent.height()]
+}
+
+/// The box of a frame given by its corner and extent (exact).
+pub(crate) fn frame_of(origin: &Point, extent: &Extent) -> Option<Bounds> {
+    let far = Point::exact(
+        exact::sum(origin.x(), extent.width()).ok()?,
+        exact::sum(origin.y(), extent.height()).ok()?,
+    );
+    Bounds::between(origin.clone(), far).ok()
+}
+
+/// The box around a centre and two radii (exact).
+pub(crate) fn frame_around(center: &Point, radii: &Extent) -> Option<Bounds> {
+    let low = Point::exact(
+        exact::difference(center.x(), radii.width()).ok()?,
+        exact::difference(center.y(), radii.height()).ok()?,
+    );
+    frame_of(
+        &low,
+        &Extent::exact(
+            exact::sum(radii.width(), radii.width()).ok()?,
+            exact::sum(radii.height(), radii.height()).ok()?,
+        )
+        .ok()?,
+    )
+}
+
+/// The box around two points (exact).
+pub(crate) fn frame_between(a: &Point, b: &Point) -> Option<Bounds> {
+    let (low_x, high_x) = (*a.x().min(b.x()), *a.x().max(b.x()));
+    let (low_y, high_y) = (*a.y().min(b.y()), *a.y().max(b.y()));
+    Bounds::between(Point::exact(low_x, low_y), Point::exact(high_x, high_y)).ok()
 }

@@ -1,6 +1,8 @@
 //! Shared by the tests: a real service over the memory store with the sample drawings, one `invoke`, one page.
 #![allow(dead_code)]
 
+pub mod edits;
+
 use fs_drawing_module::{MemoryDrawings, Samples};
 use fs_drawing_service::{DrawingCore, DrawingService, Limits};
 use fs_kernel_interfaces::formsource_capnp::form_source;

@@ -234,6 +234,122 @@
       }
     },
     {
+      "capability": "drawing.shape.place.set",
+      "object": "Drawing",
+      "activity": "Move",
+      "call": "FormSource.invoke",
+      "label": "drawing.cmd.shape-place",
+      "access": "write",
+      "expect": "required",
+      "one_of": [
+        [
+          "id",
+          "record"
+        ]
+      ],
+      "params": [
+        {
+          "path": "id",
+          "type": "text",
+          "label": "drawing.param.id",
+          "hint": "drawing.hint.id",
+          "order": 1
+        },
+        {
+          "path": "shape",
+          "type": "text",
+          "label": "drawing.param.shape",
+          "hint": "drawing.hint.shape",
+          "order": 2,
+          "required": true,
+          "group": "drawing.group.place"
+        },
+        {
+          "path": "x",
+          "type": "text",
+          "label": "drawing.param.x",
+          "hint": "drawing.hint.x",
+          "order": 3,
+          "required": true,
+          "group": "drawing.group.place"
+        },
+        {
+          "path": "y",
+          "type": "text",
+          "label": "drawing.param.y",
+          "hint": "drawing.hint.y",
+          "order": 4,
+          "required": true,
+          "group": "drawing.group.place"
+        },
+        {
+          "path": "width",
+          "type": "text",
+          "label": "drawing.param.frame-width",
+          "hint": "drawing.hint.frame-width",
+          "order": 5,
+          "required": true,
+          "group": "drawing.group.place"
+        },
+        {
+          "path": "height",
+          "type": "text",
+          "label": "drawing.param.frame-height",
+          "hint": "drawing.hint.frame-height",
+          "order": 6,
+          "required": true,
+          "group": "drawing.group.place"
+        }
+      ],
+      "help": {
+        "topic": "drawing-shape-place-set",
+        "text": {
+          "en": "Put ONE shape of a drawing at a frame: x and y (the upper left corner of its box), width and height, all exact decimal numbers (width and height not below zero; a rect, ellipse or diamond needs more than zero). Move and resize are this one command: the same size is a move, another size a resize. A rect, ellipse and diamond take the frame as they are; a line is two points, so its frame is the box of start and end, and a line or path is scaled about its box (a group takes everything in it along, a text has no box and is refused). A scale that would have to be rounded is refused. The revision the caller saw is required in the expect slot; if the drawing changed since, nothing is written and the call answers conflict (409). An unknown shape id is refused with unknown-record. The rules of the module apply to the whole drawing, so no coordinate goes beyond the farthest allowed.",
+          "de": "Setzt EINE Form einer Zeichnung in einen Rahmen: x und y (obere linke Ecke ihres Kastens), Breite und Hoehe, alles exakte Dezimalzahlen (Breite und Hoehe nicht unter null; ein Rechteck, eine Ellipse oder eine Raute braucht mehr als null). Verschieben und Groesse aendern sind dieser eine Befehl: gleiche Groesse ist ein Verschieben, andere Groesse ein Aendern der Groesse. Rechteck, Ellipse und Raute nehmen den Rahmen so, wie er ist; eine Linie besteht aus zwei Punkten, ihr Rahmen ist also der Kasten von Anfang und Ende, und eine Linie oder ein Pfad wird um seinen Kasten skaliert (eine Gruppe nimmt alles in ihr mit, ein Text hat keinen Kasten und wird abgelehnt). Eine Skalierung, die gerundet werden muesste, wird abgelehnt. Die Fassung, die der Aufrufer sah, ist Pflicht und steht im Feld expect; hat sich die Zeichnung seither geaendert, wird nichts geschrieben und der Aufruf antwortet conflict (409). Eine unbekannte Form-Id wird mit unknown-record abgelehnt. Die Regeln des Moduls gelten fuer die ganze Zeichnung, keine Koordinate geht also ueber die erlaubte hinaus."
+        }
+      }
+    },
+    {
+      "capability": "drawing.shape.remove",
+      "object": "Drawing",
+      "activity": "Delete",
+      "call": "FormSource.invoke",
+      "label": "drawing.cmd.shape-remove",
+      "access": "write",
+      "expect": "required",
+      "one_of": [
+        [
+          "id",
+          "record"
+        ]
+      ],
+      "params": [
+        {
+          "path": "id",
+          "type": "text",
+          "label": "drawing.param.id",
+          "hint": "drawing.hint.id",
+          "order": 1
+        },
+        {
+          "path": "shape",
+          "type": "text",
+          "label": "drawing.param.shape",
+          "hint": "drawing.hint.shape",
+          "order": 2,
+          "required": true,
+          "group": "drawing.group.place"
+        }
+      ],
+      "help": {
+        "topic": "drawing-shape-remove",
+        "text": {
+          "en": "Take ONE shape out of a drawing, wherever it is; a group goes with everything in it. The revision the caller saw is required in the expect slot; if the drawing changed since, nothing is written and the call answers conflict (409). An unknown shape id is refused with unknown-record.",
+          "de": "Nimmt EINE Form aus einer Zeichnung, wo auch immer sie ist; eine Gruppe geht mit allem in ihr. Die Fassung, die der Aufrufer sah, ist Pflicht und steht im Feld expect; hat sich die Zeichnung seither geaendert, wird nichts geschrieben und der Aufruf antwortet conflict (409). Eine unbekannte Form-Id wird mit unknown-record abgelehnt."
+        }
+      }
+    },
+    {
       "capability": "drawing.import",
       "object": "Drawing",
       "activity": "Create",

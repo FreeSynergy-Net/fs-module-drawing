@@ -37,3 +37,27 @@ pub(crate) fn half(a: &Decimal) -> Result<Decimal, DrawingProblem> {
         &format!("{a} / 2"),
     )
 }
+
+/// `value * num / den`, exact: `None` of the sum when the quotient is not a finite decimal (it would have to be rounded).
+pub(crate) fn scaled(
+    value: &Decimal,
+    num: &Decimal,
+    den: &Decimal,
+) -> Result<Decimal, DrawingProblem> {
+    let shown = format!("{value} * {num} / {den}");
+    let (v, n, d) = (
+        value.to_rust_decimal(),
+        num.to_rust_decimal(),
+        den.to_rust_decimal(),
+    );
+    let product = v
+        .checked_mul(n)
+        .ok_or_else(|| DrawingProblem::NotANumber(shown.clone()))?;
+    let quotient = product
+        .checked_div(d)
+        .ok_or_else(|| DrawingProblem::NotANumber(shown.clone()))?;
+    if quotient.checked_mul(d) != Some(product) {
+        return Err(DrawingProblem::NotExact(shown));
+    }
+    back(Some(quotient), &shown)
+}

@@ -23,7 +23,8 @@ use crate::catalog::declared;
 use crate::errors::refusal_of;
 use crate::forms::{
     COMMAND_CREATE, COMMAND_EDIT, COMMAND_EXPORT, COMMAND_GET, COMMAND_IMPORT, COMMAND_LIST,
-    COMMAND_SHAPE_ADD, LEVEL, PROVIDER, Served, refuse, served,
+    COMMAND_SHAPE_ADD, COMMAND_SHAPE_PLACE, COMMAND_SHAPE_REMOVE, LEVEL, PROVIDER, Served, refuse,
+    served,
 };
 use crate::limits::Limits;
 use crate::rows::{row, whole};
@@ -156,6 +157,8 @@ impl<R: Drawings + 'static> ModuleCore for DrawingCore<R> {
             COMMAND_CREATE => self.create(c).await,
             COMMAND_EDIT => self.edit(c).await,
             COMMAND_SHAPE_ADD => self.shape_add(c).await,
+            COMMAND_SHAPE_PLACE => self.shape_place(c).await,
+            COMMAND_SHAPE_REMOVE => self.shape_remove(c).await,
             COMMAND_IMPORT => self.import(c).await,
             COMMAND_EXPORT => self.export(c).await,
             other => Err(refuse(

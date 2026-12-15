@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use fs_kernel_types::Decimal;
 
-use crate::{PathData, RawShape, ShapeId, StyleName};
+use crate::{Bounds, DrawingProblem, PathData, RawShape, Remap, ShapeId, StyleName};
 
 /// The word of a kind of shape (`rect`, `group`): what a form shows in its kind column and what the data names.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -94,6 +94,31 @@ pub trait Shape: fmt::Debug + Send + Sync {
     /// The shapes inside (only a group has some).
     fn children(&self) -> &[SharedShape] {
         &[]
+    }
+
+    /// The exact box around the shape when it knows it by its own numbers (a path and a text do not: the engine finds theirs);
+    /// a group has one when every shape in it has.
+    fn frame(&self) -> Option<Bounds> {
+        let mut found: Option<Bounds> = None;
+        for child in self.children() {
+            let inner = child.frame()?;
+            found = Some(found.map_or(inner.clone(), |b| b.union(&inner)));
+        }
+        found
+    }
+
+    /// The same shape with every place and length of it carried through `map` (a move, a resize, or both). A kind that cannot
+    /// be carried says so.
+    ///
+    /// # Errors
+    /// [`DrawingProblem::ShapeUnplaceable`] for a kind that does not take a map, or what an exact number refuses.
+    fn mapped(&self, _map: &Remap) -> Result<SharedShape, DrawingProblem> {
+        Err(DrawingProblem::ShapeUnplaceable(self.id().to_string()))
+    }
+
+    /// The same shape holding `members` instead of its own (only a group holds some); `None` for a shape that holds none.
+    fn holding(&self, _members: Vec<SharedShape>) -> Option<SharedShape> {
+        None
     }
 
     /// How many shapes this one is, itself and everything inside.

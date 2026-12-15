@@ -19,7 +19,14 @@ pub(crate) fn refusal_of(why: &DrawingProblem) -> Refusal {
             kinds::CONFLICT,
             format!("changed by someone else (revision {})", current.number()),
         ),
-        DrawingProblem::NameEmpty
+        DrawingProblem::ShapeNotFound(id) => refuse(
+            kinds::UNKNOWN_RECORD,
+            format!("no shape {id} on the drawing"),
+        ),
+        DrawingProblem::ShapeUnplaceable(_)
+        | DrawingProblem::FrameFlat
+        | DrawingProblem::NotExact(_)
+        | DrawingProblem::NameEmpty
         | DrawingProblem::ExtentNotPositive
         | DrawingProblem::NotANumber(_)
         | DrawingProblem::StyleNameBad(_)

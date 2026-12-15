@@ -9,7 +9,9 @@ use fs_kernel_types::{BasicValue as _, Decimal, Language, LanguageChain, Line, T
 
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
-use crate::{DrawingProblem, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary};
+use crate::{
+    DrawingProblem, Point, Remap, Shape, ShapeId, ShapeKind, SharedShape, StyleName, Summary,
+};
 
 /// A text on the drawing.
 #[derive(Clone, Debug)]
@@ -102,6 +104,13 @@ impl Shape for Label {
             }
         }
         raw
+    }
+
+    fn mapped(&self, map: &Remap) -> Result<SharedShape, DrawingProblem> {
+        Ok(Arc::new(Self {
+            at: map.point(&self.at)?,
+            ..self.clone()
+        }))
     }
 
     fn summary(&self) -> Summary {

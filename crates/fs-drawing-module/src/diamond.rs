@@ -10,8 +10,8 @@ use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
 use crate::{
-    DrawingProblem, Extent, PathData, Point, Shape, ShapeId, ShapeKind, SharedShape, StyleName,
-    Summary,
+    Bounds, DrawingProblem, Extent, PathData, Point, Remap, Shape, ShapeId, ShapeKind, SharedShape,
+    StyleName, Summary,
 };
 
 /// A diamond.
@@ -72,6 +72,22 @@ impl Shape for Diamond {
                 ("height", self.extent.height().to_string()),
             ],
         )
+    }
+
+    fn frame(&self) -> Option<Bounds> {
+        outline::frame_of(&self.origin, &self.extent)
+    }
+
+    fn mapped(&self, map: &Remap) -> Result<SharedShape, DrawingProblem> {
+        Ok(Arc::new(Diamond::new(
+            self.id.clone(),
+            self.style.clone(),
+            map.point(&self.origin)?,
+            Extent::exact(
+                map.across(self.extent.width())?,
+                map.down(self.extent.height())?,
+            )?,
+        )))
     }
 
     fn summary(&self) -> Summary {

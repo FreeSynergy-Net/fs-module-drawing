@@ -22,7 +22,7 @@ use crate::revision::revision_of;
 pub(crate) const WRITTEN_IN: &str = "en";
 
 /// The revision the caller saw, from `expect`.
-fn seen_revision(c: &Invocation) -> Result<Revision, Refusal> {
+pub(crate) fn seen_revision(c: &Invocation) -> Result<Revision, Refusal> {
     c.expected_revision()
         .as_ref()
         .and_then(revision_of)
