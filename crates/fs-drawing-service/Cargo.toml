@@ -7,7 +7,8 @@ repository.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-publish = ["freesynergy"]
+# UNPUBLISHED (ruling Option A): depends on the unpublished fs-drawing-geometry (craft-geom git); ships as the CI-built package of the tag, never through the registry.
+publish = false
 
 [lib]
 name = "fs_drawing_service"
@@ -19,7 +20,7 @@ path = "src/main.rs"
 [dependencies]
 fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.1", registry = "freesynergy" }
 # The engine that reads the outline of every shape (craft-geom behind our port, an unpublished member of this repo).
-fs-drawing-geometry = { path = "../fs-drawing-geometry", version = "0.0.1" }
+fs-drawing-geometry = { path = "../fs-drawing-geometry" }
 # The contract of the module (renamed R-2: fs-interfaces -> fs-kernel-interfaces, fs-module -> fs-kernel-module).
 fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy" }
 fs-kernel-module = { version = "0.7.0", registry = "freesynergy" }

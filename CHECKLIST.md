@@ -20,7 +20,7 @@ These are the open items for this repo.
 - [ ] Reader's language chain from the connection instead of the fixed `en` in the rows; the text of a `text` shape and the drawing name are text objects with all languages inside.
 - [ ] Settings profile for the limits (max shapes, depth, path length) and the page size (both ship as data defaults now).
 - [x] Arc flags glued to the next number in path data (`a1 1 0 00.5.5`) are read as single characters by the own `path_data.rs` too (2026-12-14, AC-2 branch `unreviewed/ac2-format-svg`; the own parser stays until the swap card below is done).
-- [ ] Remove the DEV-ONLY `[patch]` block of Cargo.toml and take registry versions once fs-kernel-types 0.1.12 (the base kinds) and the 0.7.0 line are tagged.
+- [x] Remove the DEV-ONLY `[patch]` block of Cargo.toml and take registry versions once fs-kernel-types 0.1.12 (the base kinds) and the 0.7.0 line are tagged. (2026-12-15, branch `unreviewed/pin-rpc-070`; no `[patch]` and no git source in the published crates remain)
 - [ ] First CI run on the branch head (fmt, clippy, tests, the windows job).
 
 - [ ] MUST before the editing slice: replace the own SVG path parser and geometry (`path_data.rs`) by the geometry adapter (the craft-geom crate behind our `ShapeGeometry` trait, an unpublished member inside this repo; our exact-decimal check stays as the wrapper), and move the engine of the old drawing program fs-draw into this module (a move, not a rewrite) before paths typed by a person are parsed
@@ -64,10 +64,11 @@ These are the open items for this repo.
 - [ ] `fs-format-svg/src/numbers.rs` repeats the f64 to decimal rule of `fs-drawing-geometry/src/edge.rs`: one shared small crate or a public function of the adapter.
 - [ ] Cargo-deny source line for the craft-libs git source in `fs-tool-release` configs/deny.toml (landing separately); Windows job must show `fs-format-svg` green.
 
-- [ ] Before the first tag of the drawing module: the bounds of the SVG import (`data/limits.toml` of fs-format-svg) are a security bound without floors in code: add tighten-only floors, as the relay profile of the broadcast module has
+- [ ] Before the first tag that ships the SVG import (not 0.0.1: the service does not use `fs-format-svg` yet): the bounds of the SVG import (`data/limits.toml` of fs-format-svg) are a security bound without floors in code: add tighten-only floors, as the relay profile of the broadcast module has
 - [ ] Before the first tag of the drawing module: one path grammar for the edit commands and the import (craft's parser behind our trait), the own `path_data.rs` out of the path typed by a person
 - [ ] Export of person text with characters that are invalid in XML (control characters U+0000 to U+001F except tab, line feed and carriage return) gives an unreadable file: refuse or drop them with a left-out note, and add a test row
 - [ ] Before V1: full review of the SVG import with mutants (parser adapter on hostile input)
+- [ ] FULL review and mutation tests before V1 (whole module, store and service; security finished state, CLAUDE.md section 4 hard limit 2)
 
 Prepared with the help of an AI assistant (Claude).
 - [x] Drop the person DEV patch (fs-module-person 48b3f64e) in the workspace `Cargo.toml` at the person 0.7.0 tag (fs-person-service 0.7.0 served; tag from C2). (2026-12-15)
