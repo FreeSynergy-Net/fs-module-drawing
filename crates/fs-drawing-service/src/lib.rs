@@ -1,8 +1,8 @@
 //! `fs-drawing-service`: the module drawing as a service (one process per person) over fs-rpc. It serves the form source of the module
 //! `drawing` as `Guarded<DrawingCore<R>>` (rights: the owner only): the forms `rows@1.0.0` (the list) and `single-record@1.2.0` (one
 //! drawing with its shapes as read-only rows) and the commands `drawing.list`, `drawing.get`, `drawing.create` and `drawing.edit` (with the revision the caller saw).
-//! The drawings are the port `Drawings`, here the memory store `MemoryDrawings` seeded with the sample drawings (the store over the object
-//! model is a card in CHECKLIST.md).
+//! The drawings are the port `Drawings`, here `ObjectDrawings` over the object store `objects.db` in the data folder (the memory store
+//! of the tests runs through `build_over`); the sample drawings are imported once into an empty store.
 //!
 //! Nobody names the actor: the connection only decides who may call, the owner is the person "me" of the module person (the service
 //! stays up and says `not-set-up-yet` until it exists). Nothing is deleted yet (the trash comes with the activity log).
@@ -22,6 +22,7 @@ mod forms;
 mod limits;
 mod revision;
 mod rows;
+mod samples;
 mod service;
 mod start;
 mod writes;
