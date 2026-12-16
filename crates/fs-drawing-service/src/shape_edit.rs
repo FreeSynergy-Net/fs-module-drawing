@@ -48,7 +48,7 @@ impl<R: Drawings + 'static> DrawingCore<R> {
         let said = |p: &str| got.get(p).map_or("", String::as_str);
         let frame = Frame::read(said("x"), said("y"), said("width"), said("height"))
             .map_err(|e| refusal_of(&e))?;
-        let shape = ShapeId::parse(said("shape")).map_err(|e| refusal_of(&e))?;
+        let shape = ShapeId::parse(said("item")).map_err(|e| refusal_of(&e))?;
         let drawing = self.drawings.get(&id).await.map_err(|e| refusal_of(&e))?;
         let shapes = drawing
             .with_shape_placed(&shape, &frame, &CraftGeometry)
@@ -79,7 +79,7 @@ impl<R: Drawings + 'static> DrawingCore<R> {
         let got = collect(&c.args, &REMOVE_ARGS)?;
         let id = target(c, got.get("id"))?;
         let seen = seen_revision(c)?;
-        let shape = ShapeId::parse(got.get("shape").map_or("", String::as_str))
+        let shape = ShapeId::parse(got.get("item").map_or("", String::as_str))
             .map_err(|e| refusal_of(&e))?;
         let drawing = self.drawings.get(&id).await.map_err(|e| refusal_of(&e))?;
         let shapes = drawing.without_shape(&shape).map_err(|e| refusal_of(&e))?;

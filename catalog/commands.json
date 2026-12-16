@@ -256,10 +256,10 @@
           "order": 1
         },
         {
-          "path": "shape",
+          "path": "item",
           "type": "text",
-          "label": "drawing.param.shape",
-          "hint": "drawing.hint.shape",
+          "label": "drawing.param.item",
+          "hint": "drawing.hint.item",
           "order": 2,
           "required": true,
           "group": "drawing.group.place"
@@ -417,10 +417,10 @@
           "order": 1
         },
         {
-          "path": "shape",
+          "path": "item",
           "type": "text",
-          "label": "drawing.param.shape",
-          "hint": "drawing.hint.shape",
+          "label": "drawing.param.item",
+          "hint": "drawing.hint.item",
           "order": 2,
           "required": true,
           "group": "drawing.group.place"

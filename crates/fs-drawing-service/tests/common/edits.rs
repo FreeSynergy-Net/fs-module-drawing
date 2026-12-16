@@ -33,7 +33,7 @@ pub async fn place(
 ) -> Answer {
     let [left, top, wide, high] = frame;
     let pairs = [
-        ("shape", shape),
+        ("item", shape),
         ("x", left),
         ("y", top),
         ("width", wide),
@@ -43,7 +43,7 @@ pub async fn place(
 }
 
 pub async fn remove(s: &form_source::Client, id: &str, shape: &str, expect: &str) -> Answer {
-    invoke(s, "drawing.shape.remove", id, &[("shape", shape)], expect).await
+    invoke(s, "drawing.shape.remove", id, &[("item", shape)], expect).await
 }
 
 pub fn rejected(said: &Answer) -> bool {

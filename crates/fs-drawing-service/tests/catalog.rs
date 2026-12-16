@@ -111,3 +111,34 @@ fn the_arguments_a_command_takes_are_the_parameters_of_the_file() {
     assert_eq!(names("drawing.list"), ["cursor", "limit"]);
     assert_eq!(names("drawing.get"), ["id"]);
 }
+
+/// The argument names of the canvas slots (fs-components-canvas `data/slots.toml`: move/resize = item, x, y, width, height; create = kind,
+/// rule, x1, y1, x2, y2), plus the drawing the call names (`id`). One row per command; a rename on either side turns this red.
+const CANVAS_ARGUMENTS: [(&str, &[&str]); 3] = [
+    (
+        "drawing.shape.place.set",
+        &["id", "item", "x", "y", "width", "height"],
+    ),
+    ("drawing.shape.remove", &["id", "item"]),
+    (
+        "drawing.shape.frame",
+        &["id", "kind", "rule", "x1", "y1", "x2", "y2"],
+    ),
+];
+
+#[test]
+fn the_parameters_of_the_canvas_commands_are_the_argument_names_of_the_canvas_slots() {
+    for (command, want) in CANVAS_ARGUMENTS {
+        let c = commands()
+            .into_iter()
+            .find(|c| c["capability"] == command)
+            .unwrap();
+        let names: Vec<&str> = c["params"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| p["path"].as_str().unwrap())
+            .collect();
+        assert_eq!(names, want, "{command}");
+    }
+}
