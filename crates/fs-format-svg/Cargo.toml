@@ -16,8 +16,8 @@ name = "fs_format_svg"
 
 [dependencies]
 fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.2", registry = "freesynergy" }
-fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy" }
-fs-kernel-formats = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.7.5", registry = "freesynergy" }
+fs-kernel-formats = { version = "0.7.5", registry = "freesynergy" }
 fs-kernel-types = { version = "0.1.11", registry = "freesynergy" }
 # AC-2, pinned by the SAME exact rev as the geometry adapter (CLAUDE.md section 10: followed upstream, never forked). Only the guards, the text decoder, the path grammar and the colours are used: no default features (the geometry reader `paths` is not used, see the module docs of `read`).
 craft-svg = { git = "https://github.com/storytold/craft-libs", rev = "091f0173ca53eb5421334de65d59ebf51d5b207e", default-features = false }
@@ -30,7 +30,7 @@ serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 
 [dev-dependencies]
-fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy", features = ["conformance"] }
+fs-kernel-interfaces = { version = "0.7.5", registry = "freesynergy", features = ["conformance"] }
 fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.2", registry = "freesynergy" }
 
 [lints.clippy]

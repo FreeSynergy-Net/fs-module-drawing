@@ -22,8 +22,8 @@ fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.2", registry
 # The engine that reads the outline of every shape (craft-geom behind our port, an unpublished member of this repo).
 fs-drawing-geometry = { path = "../fs-drawing-geometry" }
 # The contract of the module (renamed R-2: fs-interfaces -> fs-kernel-interfaces, fs-module -> fs-kernel-module).
-fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy" }
-fs-kernel-module = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-interfaces = { version = "0.7.5", registry = "freesynergy" }
+fs-kernel-module = { version = "0.7.5", registry = "freesynergy" }
 # The door (`Guarded`), the owner-only rights and how every module service starts.
 fs-rpc = { version = "0.7.0", registry = "freesynergy" }
 fs-kernel-rights = { version = "0.7.0", registry = "freesynergy" }
@@ -39,7 +39,7 @@ serde = { version = "1", features = ["derive"] }
 toml = "0.8"
 # The format of import and export, and the key of the kind it fills.
 fs-format-svg = { path = "../fs-format-svg" }
-fs-kernel-formats = { version = "0.7.0", registry = "freesynergy" }
+fs-kernel-formats = { version = "0.7.5", registry = "freesynergy" }
 capnp = "0.27"
 tokio = { version = "1", features = ["rt"] }
 
