@@ -19,7 +19,7 @@ conformance = []
 
 [dependencies]
 async-trait = "0.1"
-fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
+fs-kernel-types = { version = "0.1.15", registry = "freesynergy" }
 serde = { version = "1", features = ["derive"] }
 # Import data (sample drawings, the limits) is TOML (CLAUDE.md section 8).
 toml = "0.8"

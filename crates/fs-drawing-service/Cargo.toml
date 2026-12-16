@@ -30,7 +30,7 @@ fs-kernel-rights = { version = "0.7.0", registry = "freesynergy" }
 fs-kernel-service-shell = { version = "0.7.0", registry = "freesynergy" }
 # The owner is the person "me" of the module person, asked from its service and never made up.
 fs-person-service = { version = "0.7.0", registry = "freesynergy", default-features = false, features = ["client"] }
-fs-kernel-types = { version = "0.1.13", registry = "freesynergy" }
+fs-kernel-types = { version = "0.1.15", registry = "freesynergy" }
 # The drawings on the object model (the database of the person), and the store it opens.
 fs-drawing-store = { path = "../fs-drawing-store", version = "0.0.2", registry = "freesynergy" }
 fs-objects = { version = "0.2", registry = "freesynergy" }

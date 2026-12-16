@@ -917,9 +917,9 @@ dependencies = [
 
 [[package]]
 name = "fs-kernel-types"
-version = "0.1.13"
+version = "0.1.15"
 source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
-checksum = "13745b8eb66e8ee24057a259bd00622f9ff8db73543b19de408087014165a853"
+checksum = "b9365301b3eefb9f72ee4d0a22b6b80d2e105e4680d9db1717027ae03fbc14a2"
 dependencies = [
  "capnp",
  "chrono",
