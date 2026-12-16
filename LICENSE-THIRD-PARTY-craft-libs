@@ -17,9 +17,8 @@ Licensed under the MIT License or the Apache License, Version 2.0, at your optio
 The code is available under the MIT License or the Apache License 2.0, at the
 licensee's option. FreeSynergy takes the MIT License; its text follows. The
 Apache-2.0 text is the file LICENSE-APACHE of the craft-libs repository at the
-revision above. The attribution list of craft-libs (ATTRIBUTION.md there) names
-only material of its own tests and vendored crates that this package does not
-contain.
+revision above; the ATTRIBUTION.md of that repository lists the third-party material
+of the workspace.
 
 ----------------------------------------------------------------------------
 MIT License
