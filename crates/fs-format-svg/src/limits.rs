@@ -29,9 +29,20 @@ pub const FLOOR_ENTITY_BYTES: usize = 0;
 ///
 /// Pattern: Parameter Object (data with a code floor, tighten-only) - the same rule as `PathBounds` of fs-drawing-module: a value
 /// above its floor (or a zero count, or a document type allowed) is REFUSED where the limits are read, never clamped, so an
-/// `SvgLimits` always lies at or under the floors; stricter is allowed, weaker never.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+/// `SvgLimits` always lies at or under the floors; stricter is allowed, weaker never. It has no `Deserialize` and no public
+/// fields: [`SvgLimits::read`] is the only way from text, so there is no bypass (this doc-test fails to compile if one returns):
+///
+/// ```compile_fail
+/// let _ = toml::from_str::<fs_format_svg::SvgLimits>("allow_dtd = true");
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SvgLimits {
+    raw: Raw,
+}
+
+/// The text as read, before the floors: private and the only `Deserialize`, so no public path from text skips the floors.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+struct Raw {
     max_bytes: u64,
     max_depth: usize,
     max_elements: usize,
@@ -58,38 +69,39 @@ impl SvgLimits {
     /// # Errors
     /// The text of the reading problem, or of the first value above its floor (or zero, or `allow_dtd = true`).
     pub fn read(text: &str) -> Result<Self, String> {
-        let read: Self = toml::from_str(text).map_err(|why| why.to_string())?;
+        let raw: Raw = toml::from_str(text).map_err(|why| why.to_string())?;
+        let read = Self { raw };
         read.within_floors()?;
         Ok(read)
     }
 
     fn within_floors(&self) -> Result<(), String> {
         let counts = [
-            ("max_bytes", self.max_bytes, FLOOR_BYTES),
-            ("max_depth", self.max_depth as u64, FLOOR_DEPTH as u64),
+            ("max_bytes", self.raw.max_bytes, FLOOR_BYTES),
+            ("max_depth", self.raw.max_depth as u64, FLOOR_DEPTH as u64),
             (
                 "max_elements",
-                self.max_elements as u64,
+                self.raw.max_elements as u64,
                 FLOOR_ELEMENTS as u64,
             ),
             (
                 "max_nodes",
-                u64::from(self.max_nodes),
+                u64::from(self.raw.max_nodes),
                 u64::from(FLOOR_NODES),
             ),
             (
                 "max_attributes",
-                self.max_attributes as u64,
+                self.raw.max_attributes as u64,
                 FLOOR_ATTRIBUTES as u64,
             ),
             (
                 "max_attribute_work",
-                self.max_attribute_work as u64,
+                self.raw.max_attribute_work as u64,
                 FLOOR_ATTRIBUTE_WORK as u64,
             ),
             (
                 "max_attribute_bytes",
-                self.max_attribute_bytes as u64,
+                self.raw.max_attribute_bytes as u64,
                 FLOOR_ATTRIBUTE_BYTES as u64,
             ),
         ];
@@ -98,13 +110,13 @@ impl SvgLimits {
                 return Err(format!("{name} = {value} (allowed 1 to {floor})"));
             }
         }
-        if self.max_entity_bytes > FLOOR_ENTITY_BYTES {
+        if self.raw.max_entity_bytes > FLOOR_ENTITY_BYTES {
             return Err(format!(
                 "max_entity_bytes = {} (allowed {FLOOR_ENTITY_BYTES})",
-                self.max_entity_bytes
+                self.raw.max_entity_bytes
             ));
         }
-        if self.allow_dtd {
+        if self.raw.allow_dtd {
             return Err(
                 "allow_dtd = true (allowed: false, a document type is never taken)".to_owned(),
             );
@@ -114,36 +126,36 @@ impl SvgLimits {
 
     /// The most bytes of a file: the lower of ours and the host's bound.
     pub(crate) fn bytes_within(&self, host: u64) -> u64 {
-        self.max_bytes.min(host)
+        self.raw.max_bytes.min(host)
     }
 
     /// The most bytes of a file by our data alone (without the host's bound).
     #[must_use]
     pub fn max_bytes_value(&self) -> u64 {
-        self.max_bytes
+        self.raw.max_bytes
     }
 
     /// The most elements.
     pub(crate) fn elements(&self) -> usize {
-        self.max_elements
+        self.raw.max_elements
     }
 
     /// The longest attribute value, in bytes.
     pub(crate) fn attribute_bytes(&self) -> usize {
-        self.max_attribute_bytes
+        self.raw.max_attribute_bytes
     }
 
     /// Our bounds as the limits of craft-svg's preflight (`bytes` is the lower of ours and the host's).
     pub(crate) fn preflight(&self, bytes: u64) -> Limits {
         Limits {
             bytes: usize::try_from(bytes).unwrap_or(usize::MAX),
-            depth: self.max_depth,
-            entity_bytes: self.max_entity_bytes,
+            depth: self.raw.max_depth,
+            entity_bytes: self.raw.max_entity_bytes,
             refuse_entity_markup: true,
-            attributes: self.max_attributes,
-            attribute_work: self.max_attribute_work,
-            xml_nodes: self.max_nodes,
-            allow_dtd: self.allow_dtd,
+            attributes: self.raw.max_attributes,
+            attribute_work: self.raw.max_attribute_work,
+            xml_nodes: self.raw.max_nodes,
+            allow_dtd: self.raw.allow_dtd,
         }
     }
 }

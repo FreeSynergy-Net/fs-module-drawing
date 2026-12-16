@@ -13,8 +13,21 @@ use crate::{DrawingProblem, PathBounds, ShapeGeometry, SharedShape, shape::walk}
 const STANDARD: &str = include_str!("../data/limits.toml");
 
 /// How many shapes, how deep and how long (and how many commands and points) a path may be.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+///
+/// It has no `Deserialize` and no public fields: [`DrawingLimits::read`] is the only way from text and checks the path floors, so
+/// there is no bypass (this doc-test fails to compile if one returns):
+///
+/// ```compile_fail
+/// let _ = toml::from_str::<fs_drawing_module::DrawingLimits>("max_path_length = 99999999");
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DrawingLimits {
+    raw: Raw,
+}
+
+/// The text as read, before the floors: private and the only `Deserialize`, so no public path from text skips the floors.
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+struct Raw {
     #[serde(rename = "max_shapes")]
     shapes: usize,
     #[serde(rename = "max_depth")]
@@ -46,39 +59,39 @@ impl DrawingLimits {
     /// # Errors
     /// [`DrawingProblem::Data`] when the text does not read.
     pub fn read(text: &str) -> Result<Self, DrawingProblem> {
-        let read: Self = toml::from_str(text).map_err(|why| unreadable("limits", why))?;
-        PathBounds::new(read.path_length, read.path_commands, read.path_points)?; // a value above a floor is refused
-        Ok(read)
+        let raw: Raw = toml::from_str(text).map_err(|why| unreadable("limits", why))?;
+        PathBounds::new(raw.path_length, raw.path_commands, raw.path_points)?; // a value above a floor is refused
+        Ok(Self { raw })
     }
 
     /// The most shapes of one drawing, counting the shapes inside groups.
     #[must_use]
     pub fn max_shapes(&self) -> usize {
-        self.shapes
+        self.raw.shapes
     }
 
     /// The deepest nesting of groups (a shape on the drawing itself is depth 1).
     #[must_use]
     pub fn max_depth(&self) -> usize {
-        self.depth
+        self.raw.depth
     }
 
     /// The longest path data of one path, in characters.
     #[must_use]
     pub fn max_path_length(&self) -> usize {
-        self.path_length
+        self.raw.path_length
     }
 
     /// The most commands of one path.
     #[must_use]
     pub fn max_path_commands(&self) -> usize {
-        self.path_commands
+        self.raw.path_commands
     }
 
     /// The most points of one path.
     #[must_use]
     pub fn max_path_points(&self) -> usize {
-        self.path_points
+        self.raw.path_points
     }
 
     /// The bounds of one path as one object (always within the floors: [`Self::read`] refuses anything else).
@@ -87,14 +100,18 @@ impl DrawingLimits {
     /// Never: the values were checked against the floors when the limits were read.
     #[must_use]
     pub fn path_bounds(&self) -> PathBounds {
-        PathBounds::new(self.path_length, self.path_commands, self.path_points)
-            .expect("checked when read")
+        PathBounds::new(
+            self.raw.path_length,
+            self.raw.path_commands,
+            self.raw.path_points,
+        )
+        .expect("checked when read")
     }
 
     /// The longest text of one text shape, in bytes (one language).
     #[must_use]
     pub fn max_text_bytes(&self) -> usize {
-        self.text_bytes
+        self.raw.text_bytes
     }
 
     /// Whether `number` lies within the farthest coordinate (either side of zero): the rule of fs-draw `coord`, +-1e15, exact.
@@ -102,8 +119,8 @@ impl DrawingLimits {
     /// # Errors
     /// [`DrawingProblem::CoordinateTooFar`], or [`DrawingProblem::Data`] when the limit itself does not read.
     pub fn admit_number(&self, number: &Decimal) -> Result<(), DrawingProblem> {
-        let farthest =
-            Decimal::parse(&self.coordinate).map_err(|_| unreadable("limits", "max_coordinate"))?;
+        let farthest = Decimal::parse(&self.raw.coordinate)
+            .map_err(|_| unreadable("limits", "max_coordinate"))?;
         let magnitude = if number.is_negative() {
             exact::difference(&Decimal::from_i64(0), number)?
         } else {
@@ -142,10 +159,10 @@ impl DrawingLimits {
     /// # Errors
     /// [`DrawingProblem::TooManyShapes`], [`DrawingProblem::TooDeep`] or [`DrawingProblem::ShapeIdTwice`].
     pub fn admit(&self, shapes: &[SharedShape]) -> Result<(), DrawingProblem> {
-        if shapes.iter().map(|s| s.count()).sum::<usize>() > self.shapes {
+        if shapes.iter().map(|s| s.count()).sum::<usize>() > self.raw.shapes {
             return Err(DrawingProblem::TooManyShapes);
         }
-        if shapes.iter().any(|s| s.depth() > self.depth) {
+        if shapes.iter().any(|s| s.depth() > self.raw.depth) {
             return Err(DrawingProblem::TooDeep);
         }
         let mut seen = std::collections::BTreeSet::new();
