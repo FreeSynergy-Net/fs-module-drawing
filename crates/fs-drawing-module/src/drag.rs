@@ -5,12 +5,41 @@
 
 use fs_kernel_types::Decimal;
 
-use crate::{DrawingProblem, Extent, Point, exact};
+use crate::{DrawingProblem, Extent, Point, ShapeKind, exact};
 
-/// The rule word of a kind drawn as the box of the two points (rect, ellipse, diamond).
-pub const RULE_BOX: &str = "box";
-/// The rule word of a kind drawn as the line from the first point to the second (line).
-pub const RULE_SEGMENT: &str = "segment";
+/// How a drag is read: as the box of its two points, or as the line from the first to the second.
+///
+/// Pattern: Value Object - parsed once at the edge from the word of the wire; the word is the only place that knows both.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum FrameRule {
+    /// The box the two points span (rect, ellipse, diamond).
+    Box,
+    /// The line from the first point to the second (line).
+    Segment,
+}
+
+impl FrameRule {
+    /// The rule of a word (`box`, `segment`).
+    ///
+    /// # Errors
+    /// [`DrawingProblem::FrameRuleUnknown`] for any other word.
+    pub fn parse(word: &str) -> Result<Self, DrawingProblem> {
+        match word.trim() {
+            "box" => Ok(Self::Box),
+            "segment" => Ok(Self::Segment),
+            other => Err(DrawingProblem::FrameRuleUnknown(other.to_owned())),
+        }
+    }
+
+    /// The word of the wire.
+    #[must_use]
+    pub fn word(self) -> &'static str {
+        match self {
+            Self::Box => "box",
+            Self::Segment => "segment",
+        }
+    }
+}
 
 /// Where a drag began and where it ended.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -64,44 +93,29 @@ impl Drag {
     }
 }
 
-/// What the frame tool reports: which kind, by which rule, from which drag.
+/// What the frame tool reports: which kind, by which rule, from which drag. Made by [`crate::ShapeKinds::stroke`], which knows the kinds.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Stroke {
-    kind: String,
-    rule: String,
+    kind: ShapeKind,
+    rule: FrameRule,
     drag: Drag,
 }
 
 impl Stroke {
-    /// A stroke from the words and numbers of the wire (the outer edge, checked here once).
-    ///
-    /// # Errors
-    /// [`DrawingProblem::NotANumber`].
-    pub fn read(
-        kind: &str,
-        rule: &str,
-        x1: &str,
-        y1: &str,
-        x2: &str,
-        y2: &str,
-    ) -> Result<Self, DrawingProblem> {
-        Ok(Self {
-            kind: kind.trim().to_owned(),
-            rule: rule.trim().to_owned(),
-            drag: Drag::read(x1, y1, x2, y2)?,
-        })
+    pub(crate) fn of(kind: ShapeKind, rule: FrameRule, drag: Drag) -> Self {
+        Self { kind, rule, drag }
     }
 
-    /// The word of the kind to draw.
+    /// The kind to draw.
     #[must_use]
-    pub fn kind_word(&self) -> &str {
-        &self.kind
+    pub fn kind(&self) -> ShapeKind {
+        self.kind
     }
 
-    /// The rule word the tool said (`box` or `segment`).
+    /// The rule the tool said.
     #[must_use]
-    pub fn rule_word(&self) -> &str {
-        &self.rule
+    pub fn rule(&self) -> FrameRule {
+        self.rule
     }
 
     /// The drag.

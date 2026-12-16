@@ -11,36 +11,61 @@ use serde::Deserialize;
 use crate::raw::{ShapeFactory, ShapeKinds};
 use crate::words::unreadable;
 use crate::{
-    Drawing, DrawingProblem, ShapeId, ShapeKind, SharedShape, Stroke, StyleName, shape::walk,
+    Drag, Drawing, DrawingProblem, FrameRule, IconName, ShapeId, ShapeKind, SharedShape, Stroke,
+    StyleName, shape::walk,
 };
 
 const STANDARD: &str = include_str!("../data/drawn.toml");
 
-/// A kind the frame tool can draw, and the rule word it is drawn by.
+/// A kind the frame tool can draw, the rule it is drawn by and the icon a tool shows for it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Drawable {
     /// The kind.
     pub kind: ShapeKind,
-    /// The rule word (`box` or `segment`).
-    pub rule: &'static str,
-    /// The freedesktop name of the icon a tool shows for the kind (data of `drawn.toml`).
-    pub icon: String,
+    /// The rule it is drawn by.
+    pub rule: FrameRule,
+    /// The icon (data of `drawn.toml`); `None` when the data has no line for the kind.
+    pub icon: Option<IconName>,
 }
 
 /// What a drawn shape gets that the drag does not say.
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub(crate) struct DrawnDefaults {
     id_prefix: String,
     style: BTreeMap<String, String>,
+    icon: BTreeMap<String, IconName>,
+}
+
+/// The file as written, before the icon names are checked.
+#[derive(Deserialize)]
+struct Written {
+    id_prefix: String,
+    style: BTreeMap<String, String>,
+    #[serde(default)]
     icon: BTreeMap<String, String>,
 }
 
 impl DrawnDefaults {
     /// The defaults of `data/drawn.toml`.
     pub(crate) fn standard() -> Self {
-        toml::from_str(STANDARD)
-            .map_err(|why| unreadable("drawn", why))
-            .expect("data/drawn.toml reads")
+        Self::read(STANDARD).expect("data/drawn.toml reads")
+    }
+
+    /// The defaults of a text (TOML); an icon name that does not parse refuses the whole text.
+    ///
+    /// # Errors
+    /// [`DrawingProblem::Data`] when the text does not read, [`DrawingProblem::IconNameBad`] for a bad icon name.
+    pub(crate) fn read(text: &str) -> Result<Self, DrawingProblem> {
+        let written: Written = toml::from_str(text).map_err(|why| unreadable("drawn", why))?;
+        let icon = written
+            .icon
+            .iter()
+            .map(|(kind, name)| Ok((kind.clone(), IconName::parse(name)?)))
+            .collect::<Result<_, DrawingProblem>>()?;
+        Ok(Self {
+            id_prefix: written.id_prefix,
+            style: written.style,
+            icon,
+        })
     }
 
     fn style_of(&self, kind: &str) -> Result<StyleName, DrawingProblem> {
@@ -61,25 +86,39 @@ impl ShapeKinds {
                 f.drawn_by().map(|rule| Drawable {
                     kind: ShapeKind::named(f.word()),
                     rule,
-                    icon: self.drawn.icon.get(f.word()).cloned().unwrap_or_default(),
+                    icon: self.drawn.icon.get(f.word()).cloned(),
                 })
             })
             .collect()
     }
 
+    /// The stroke of a kind word, a rule word and a drag (the outer edge: the words are checked here once).
+    ///
+    /// # Errors
+    /// [`DrawingProblem::ShapeKindUnknown`], [`DrawingProblem::FrameRuleUnknown`], or [`DrawingProblem::ShapeUnplaceable`] for a kind
+    /// that is not drawn by that rule (or at all).
+    pub fn stroke(&self, kind: &str, rule: &str, drag: Drag) -> Result<Stroke, DrawingProblem> {
+        let kind = kind.trim();
+        let factory = self.factory(kind)?;
+        let rule = FrameRule::parse(rule)?;
+        if factory.drawn_by() != Some(rule) {
+            return Err(DrawingProblem::ShapeUnplaceable(kind.to_owned()));
+        }
+        Ok(Stroke::of(ShapeKind::named(factory.word()), rule, drag))
+    }
+
     /// The shape the stroke draws, with `id` and the default style of its kind.
     ///
     /// # Errors
-    /// [`DrawingProblem::ShapeKindUnknown`] for a word no kind has, [`DrawingProblem::ShapeUnplaceable`] for a kind that is not drawn
-    /// by that rule (or at all), or what the kind refuses of the drag.
+    /// [`DrawingProblem::ShapeKindUnknown`] when the kind is not of this registry, [`DrawingProblem::ShapeUnplaceable`] for a kind that
+    /// is not drawn by that rule, or what the kind refuses of the drag.
     pub fn draw(&self, stroke: &Stroke, id: ShapeId) -> Result<SharedShape, DrawingProblem> {
-        let factory: &dyn ShapeFactory = self.factory(stroke.kind_word())?;
-        if factory.drawn_by() != Some(stroke.rule_word()) {
-            return Err(DrawingProblem::ShapeUnplaceable(
-                stroke.kind_word().to_owned(),
-            ));
+        let word = stroke.kind().word();
+        let factory: &dyn ShapeFactory = self.factory(word)?;
+        if factory.drawn_by() != Some(stroke.rule()) {
+            return Err(DrawingProblem::ShapeUnplaceable(word.to_owned()));
         }
-        factory.draw(stroke.drag(), id, self.drawn.style_of(stroke.kind_word())?)
+        factory.draw(stroke.drag(), id, self.drawn.style_of(word)?)
     }
 }
 

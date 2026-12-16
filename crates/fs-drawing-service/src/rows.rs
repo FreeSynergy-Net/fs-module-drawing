@@ -35,16 +35,18 @@ fn shell(drawing: &Drawing, mut values: Vec<Value>) -> RecordView {
     view
 }
 
-/// One kind a frame tool can draw: its word (the id), the rule it is drawn by and the name of its icon.
+/// One kind a frame tool can draw: its word (the id), the rule it is drawn by and, when the data has one, the name of its icon.
 #[must_use]
 pub(crate) fn frame_kind(kind: &Drawable) -> RecordView {
     let mut view = RecordView::default();
     kind.kind.word().clone_into(&mut view.id);
     view.values = vec![
         value("kind", kind.kind.word()),
-        value("frame-kind-rule", kind.rule),
-        value("frame-kind-icon", &kind.icon),
+        value("frame-kind-rule", kind.rule.word()),
     ];
+    if let Some(icon) = &kind.icon {
+        view.values.push(value("frame-kind-icon", icon.as_str()));
+    }
     view
 }
 

@@ -10,7 +10,7 @@ use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
 use crate::{
-    Bounds, Drag, DrawingProblem, Extent, PathData, Point, RULE_BOX, Remap, Shape, ShapeId,
+    Bounds, Drag, DrawingProblem, Extent, FrameRule, PathData, Point, Remap, Shape, ShapeId,
     ShapeKind, SharedShape, StyleName, Summary,
 };
 
@@ -116,8 +116,8 @@ impl ShapeFactory for DiamondFactory {
         )))
     }
 
-    fn drawn_by(&self) -> Option<&'static str> {
-        Some(RULE_BOX)
+    fn drawn_by(&self) -> Option<FrameRule> {
+        Some(FrameRule::Box)
     }
 
     fn draw(

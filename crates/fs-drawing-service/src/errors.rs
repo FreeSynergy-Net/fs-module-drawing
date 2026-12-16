@@ -37,6 +37,8 @@ pub(crate) fn refusal_of(why: &DrawingProblem) -> Refusal {
         | DrawingProblem::TooManyShapes
         | DrawingProblem::TooDeep
         | DrawingProblem::ShapeKindUnknown(_)
+        | DrawingProblem::FrameRuleUnknown(_)
+        | DrawingProblem::IconNameBad(_)
         | DrawingProblem::ShapeFieldMissing(_)
         | DrawingProblem::Type(_)
         | DrawingProblem::Data(_)

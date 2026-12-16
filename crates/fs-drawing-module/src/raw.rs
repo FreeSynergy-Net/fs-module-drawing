@@ -10,7 +10,9 @@ use serde::{Deserialize, Serialize};
 
 use crate::drawn::DrawnDefaults;
 use crate::words::unreadable;
-use crate::{Drag, DrawingLimits, DrawingProblem, ShapeId, ShapeKind, SharedShape, StyleName};
+use crate::{
+    Drag, DrawingLimits, DrawingProblem, FrameRule, ShapeId, ShapeKind, SharedShape, StyleName,
+};
 
 /// One shape entry of a data file.
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -73,8 +75,8 @@ pub(crate) trait ShapeFactory: Send + Sync {
     /// The shape object of `raw`; `kinds` makes the children of a group.
     fn build(&self, raw: &RawShape, kinds: &ShapeKinds) -> Result<SharedShape, DrawingProblem>;
 
-    /// The rule word a drag draws this kind by (`box`, `segment`); `None` = a drag cannot draw it.
-    fn drawn_by(&self) -> Option<&'static str> {
+    /// The rule a drag draws this kind by (`box`, `segment`); `None` = a drag cannot draw it.
+    fn drawn_by(&self) -> Option<FrameRule> {
         None
     }
 

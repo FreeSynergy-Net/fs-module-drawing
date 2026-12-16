@@ -9,7 +9,7 @@
 
 use fs_drawing_geometry::CraftGeometry;
 use fs_drawing_module::{
-    DrawingEdit, DrawingId, Drawings, Frame, Revision, ShapeId, SharedShape, Stroke,
+    Drag, DrawingEdit, DrawingId, Drawings, Frame, Revision, ShapeId, SharedShape,
 };
 use fs_kernel_interfaces::module::{Applied, Invocation, Refusal};
 
@@ -61,15 +61,12 @@ impl<R: Drawings + 'static> DrawingCore<R> {
         let id = target(c, got.get("id"))?;
         let seen = seen_revision(c)?;
         let said = |p: &str| got.get(p).map_or("", String::as_str);
-        let stroke = Stroke::read(
-            said("kind"),
-            said("rule"),
-            said("x1"),
-            said("y1"),
-            said("x2"),
-            said("y2"),
-        )
-        .map_err(|e| refusal_of(&e))?;
+        let drag = Drag::read(said("x1"), said("y1"), said("x2"), said("y2"))
+            .map_err(|e| refusal_of(&e))?;
+        let stroke = self
+            .kinds
+            .stroke(said("kind"), said("rule"), drag)
+            .map_err(|e| refusal_of(&e))?;
         let drawing = self.drawings.get(&id).await.map_err(|e| refusal_of(&e))?;
         let (shapes, made) = drawing
             .with_shape_drawn(&self.kinds, &stroke)

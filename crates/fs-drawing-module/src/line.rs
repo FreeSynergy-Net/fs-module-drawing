@@ -10,7 +10,7 @@ use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
 use crate::{
-    Bounds, Drag, DrawingProblem, PathData, Point, RULE_SEGMENT, Remap, Shape, ShapeId, ShapeKind,
+    Bounds, Drag, DrawingProblem, FrameRule, PathData, Point, Remap, Shape, ShapeId, ShapeKind,
     SharedShape, StyleName, Summary,
 };
 
@@ -113,8 +113,8 @@ impl ShapeFactory for SegmentFactory {
         )))
     }
 
-    fn drawn_by(&self) -> Option<&'static str> {
-        Some(RULE_SEGMENT)
+    fn drawn_by(&self) -> Option<FrameRule> {
+        Some(FrameRule::Segment)
     }
 
     fn draw(
