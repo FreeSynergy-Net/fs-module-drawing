@@ -104,4 +104,4 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] N4: check the icon names against fs-icons (is the diamond `draw-polygon`?).
 - [ ] N5: the command help repeats the kind list: point to the form `frame-kinds` instead.
 - [ ] From the earlier rows: `SvgLimits::read` returns a typed error (b9 N1 of the floors review); floors for the other `DrawingLimits` fields before V1 (N2); every package ships the licences of all its Rust dependencies as one generated file (N3, owner: tool, c5).
-- [ ] N6: `IconName` exists three times (fs-components-styles icon_name.rs, the canvas' local copy, this module's): one `IconName` in fs-kernel-types, and the three become uses of it (card at c3 and the owners); until then the module's copy stays.
+- [x] 2026-12-16 N6: `IconName` exists three times (fs-components-styles icon_name.rs, the canvas' local copy, this module's): one `IconName` in fs-kernel-types, and the three become uses of it (card at c3 and the owners); until then the module's copy stays.

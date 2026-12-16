@@ -4,7 +4,8 @@
 
 use std::collections::BTreeSet;
 
-use fs_drawing_module::{DrawingLimits, FrameRule, IconName, ShapeKinds};
+use fs_drawing_module::{DrawingLimits, FrameRule, ShapeKinds};
+use fs_kernel_types::IconName;
 
 const DATA: &str = include_str!("../data/drawn.toml");
 
@@ -48,7 +49,10 @@ fn bad_icon_names_and_rule_words_are_refused() {
         "a/b",
         "../x",
         "draw line",
-        "icon.png",
+        "1x",
+        "a..b",
+        ".a",
+        "a.",
         "-x",
     ] {
         assert!(IconName::parse(bad).is_err(), "{bad:?}");

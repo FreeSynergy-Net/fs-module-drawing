@@ -18,7 +18,6 @@ mod ellipse;
 mod exact;
 mod geometry;
 mod group;
-mod icon;
 mod ids;
 mod kind;
 #[cfg(feature = "conformance")]
@@ -51,7 +50,6 @@ pub use drawn::Drawable;
 pub use ellipse::Ellipse;
 pub use geometry::{CanvasSize, Extent, Point};
 pub use group::Group;
-pub use icon::IconName;
 pub use ids::{ShapeId, StyleName};
 pub use kind::DrawingKind;
 pub use label::Label;

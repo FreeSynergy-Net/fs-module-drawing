@@ -8,11 +8,13 @@ use std::collections::{BTreeMap, HashSet};
 
 use serde::Deserialize;
 
+use fs_kernel_types::IconName;
+
 use crate::raw::{ShapeFactory, ShapeKinds};
 use crate::words::unreadable;
 use crate::{
-    Drag, Drawing, DrawingProblem, FrameRule, IconName, ShapeId, ShapeKind, SharedShape, Stroke,
-    StyleName, shape::walk,
+    Drag, Drawing, DrawingProblem, FrameRule, ShapeId, ShapeKind, SharedShape, Stroke, StyleName,
+    shape::walk,
 };
 
 const STANDARD: &str = include_str!("../data/drawn.toml");
@@ -59,7 +61,13 @@ impl DrawnDefaults {
         let icon = written
             .icon
             .iter()
-            .map(|(kind, name)| Ok((kind.clone(), IconName::parse(name)?)))
+            .map(|(kind, name)| {
+                Ok((
+                    kind.clone(),
+                    IconName::parse(name)
+                        .map_err(|e| DrawingProblem::IconNameBad(e.code().to_owned()))?,
+                ))
+            })
             .collect::<Result<_, DrawingProblem>>()?;
         Ok(Self {
             id_prefix: written.id_prefix,

@@ -63,7 +63,7 @@ pub enum DrawingProblem {
     NotExact(String),
     /// A rule word that is neither `box` nor `segment`.
     FrameRuleUnknown(String),
-    /// An icon name that is not a plain freedesktop-style name.
+    /// An icon name that is not a plain freedesktop-style name (carries the code of the shared name type).
     IconNameBad(String),
     /// The store itself failed; nothing was changed.
     Unavailable(String),
@@ -108,7 +108,7 @@ impl fmt::Display for DrawingProblem {
             Self::FrameFlat => f.write_str("a flat shape cannot be given a size it does not have"),
             Self::NotExact(sum) => write!(f, "{sum} is no exact decimal (it would be rounded)"),
             Self::FrameRuleUnknown(w) => write!(f, "no frame rule \"{w}\" (box or segment)"),
-            Self::IconNameBad(n) => write!(f, "\"{n}\" is no icon name (like draw-line)"),
+            Self::IconNameBad(n) => write!(f, "not an icon name ({n}), like draw-line"),
             Self::Unavailable(why) => write!(f, "the store failed: {why}"),
         }
     }
