@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+
+- Module package pieces: the release caller (`release.yml`, kind module, name `drawing`, service `fs-drawing-service`, Windows x86_64 on), `metainfo.xml` and `catalog/settings.toml`. Written with the help of Claude Sonnet 5.5 (Anthropic).
+
 ## 0.0.1 - 15.12.2026
 
 Working version, only lightly tested, may change.
