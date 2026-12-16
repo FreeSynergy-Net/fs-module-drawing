@@ -100,7 +100,7 @@ Prepared with the help of an AI assistant (Claude).
 
 - [x] 2026-12-16 N1: `Stroke` and `Drawable` carry the shape kind, `FrameRule` and `IconName` (branch d4-shape-frame-b, a077c952).
 - [x] 2026-12-16 N2: the icon is an `Option<IconName>`; a bad name refuses the load (d4-shape-frame-b).
-- [ ] N3: `frame-kinds@1.0.0` goes into the contract's form list (owner c3, next interfaces release, with named channels items/label/rule/icon); then drop the `AHEAD_OF_THE_CONTRACT` skip in `tests/catalog.rs` and change the map to the named channels.
+- [x] 2026-12-16 N3: `frame-kinds@1.0.0` goes into the contract's form list (owner c3, next interfaces release, with named channels items/label/rule/icon); then drop the `AHEAD_OF_THE_CONTRACT` skip in `tests/catalog.rs` and change the map to the named channels.
 - [ ] N4: check the icon names against fs-icons (is the diamond `draw-polygon`?).
 - [ ] N5: the command help repeats the kind list: point to the form `frame-kinds` instead.
 - [ ] From the earlier rows: `SvgLimits::read` returns a typed error (b9 N1 of the floors review); floors for the other `DrawingLimits` fields before V1 (N2); every package ships the licences of all its Rust dependencies as one generated file (N3, owner: tool, c5).
