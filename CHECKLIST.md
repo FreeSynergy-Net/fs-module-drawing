@@ -95,3 +95,12 @@ Prepared with the help of an AI assistant (Claude).
 - [ ] N1: removing the last member of a group leaves an empty group (no frame, so it can never be placed): refuse the removal or remove the empty group too, as ONE rule in the group object.
 - [ ] N2: unit rows for `Remap` and `mapped` (a relative move after the first pair, horizontal and vertical lines, compact arc flags, a turned arc with an unequal scale).
 - [ ] N3: the command doc of `drawing.shape.place.set` says that the box of a path or text comes from the engine and may be refused as not exact.
+
+## Cards from the review of d4-shape-frame (16.12.2026)
+
+- [ ] N1: `Stroke` and `Drawable` hand out plain strings (kind, rule, icon): turn them into the shape kind object, a rule object and an icon name object.
+- [ ] N2: a kind without an icon line in `data/drawn.toml` gets an empty icon name: make it "none" or refuse at load.
+- [ ] N3: `frame-kinds@1.0.0` goes into the contract's form list (owner c3, next interfaces release, with named channels items/label/rule/icon); then drop the `AHEAD_OF_THE_CONTRACT` skip in `tests/catalog.rs` and change the map to the named channels.
+- [ ] N4: check the icon names against fs-icons (is the diamond `draw-polygon`?).
+- [ ] N5: the command help repeats the kind list: point to the form `frame-kinds` instead.
+- [ ] From the earlier rows: `SvgLimits::read` returns a typed error (b9 N1 of the floors review); floors for the other `DrawingLimits` fields before V1 (N2); every package ships the licences of all its Rust dependencies as one generated file (N3, owner: tool, c5).
