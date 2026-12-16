@@ -26,4 +26,4 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@d2a5b2da4ef1407f50a69c8b9d01cd9822c24640
         with:
           package: fs-drawing-module
-          version: "0.0.1"
+          version: "0.0.2"
