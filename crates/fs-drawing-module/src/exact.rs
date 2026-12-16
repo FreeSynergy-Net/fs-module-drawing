@@ -38,6 +38,11 @@ pub(crate) fn half(a: &Decimal) -> Result<Decimal, DrawingProblem> {
     )
 }
 
+/// `a` without trailing zeros (`5.0` is `5`): the same number, written plainly.
+pub(crate) fn plain(a: &Decimal) -> Result<Decimal, DrawingProblem> {
+    back(Some(a.to_rust_decimal().normalize()), &a.to_string())
+}
+
 /// `value * num / den`, exact: `None` of the sum when the quotient is not a finite decimal (it would have to be rounded).
 pub(crate) fn scaled(
     value: &Decimal,

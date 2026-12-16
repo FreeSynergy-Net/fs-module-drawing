@@ -1,0 +1,17 @@
+# What a shape gets that is drawn by a drag (data, replaceable by a settings profile; nothing picks its own profile).
+# The start of the id of a new shape; the drawing adds the first free number (drawn-1, drawn-2, ...).
+id_prefix = "drawn"
+
+# The style (by name of the style layer) of a new shape of each kind the frame tool can draw.
+# The icon NAME (freedesktop, from an icon set; never a file) a tool shows for each drawable kind.
+[icon]
+rect = "draw-rectangle"
+ellipse = "draw-ellipse"
+diamond = "draw-polygon"
+line = "draw-line"
+
+[style]
+rect = "fill.surface"
+ellipse = "fill.surface"
+diamond = "fill.surface"
+line = "stroke.default"

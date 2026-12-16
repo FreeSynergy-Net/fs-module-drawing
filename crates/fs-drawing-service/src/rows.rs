@@ -4,7 +4,7 @@
 //! delivers the values as text. The shapes are one read-only `shape` value each (`kind id summary`), in drawing order, groups
 //! followed by their children. Nothing is drawn here: the canvas component draws later.
 
-use fs_drawing_module::{Drawing, walk};
+use fs_drawing_module::{Drawable, Drawing, walk};
 
 use crate::forms::COMMAND_EDIT;
 use crate::revision::token_of;
@@ -32,6 +32,19 @@ fn shell(drawing: &Drawing, mut values: Vec<Value>) -> RecordView {
     view.values = values;
     view.revision = token_of(drawing.revision());
     view.may = vec![COMMAND_EDIT.to_owned()];
+    view
+}
+
+/// One kind a frame tool can draw: its word (the id), the rule it is drawn by and the name of its icon.
+#[must_use]
+pub(crate) fn frame_kind(kind: &Drawable) -> RecordView {
+    let mut view = RecordView::default();
+    kind.kind.word().clone_into(&mut view.id);
+    view.values = vec![
+        value("kind", kind.kind.word()),
+        value("frame-kind-rule", kind.rule),
+        value("frame-kind-icon", &kind.icon),
+    ];
     view
 }
 

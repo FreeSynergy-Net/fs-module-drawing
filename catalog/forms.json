@@ -35,5 +35,23 @@
       "shapes": "number",
       "shape": "text"
     }
+  },
+  {
+    "name": "frame-kinds",
+    "version": "1.0.0",
+    "type": "Drawing",
+    "map": {
+      "items": "Drawing",
+      "label": "kind",
+      "columns": [
+        "frame-kind-rule",
+        "frame-kind-icon"
+      ]
+    },
+    "fields": {
+      "kind": "text",
+      "frame-kind-rule": "text",
+      "frame-kind-icon": "text"
+    }
   }
 ]

@@ -10,8 +10,8 @@ use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
 use crate::{
-    Bounds, DrawingProblem, Extent, PathData, Point, Remap, Shape, ShapeId, ShapeKind, SharedShape,
-    StyleName, Summary,
+    Bounds, Drag, DrawingProblem, Extent, PathData, Point, RULE_BOX, Remap, Shape, ShapeId,
+    ShapeKind, SharedShape, StyleName, Summary, exact,
 };
 
 /// An ellipse.
@@ -114,5 +114,27 @@ impl ShapeFactory for EllipseFactory {
             Point::read(raw.need("cx")?, raw.need("cy")?)?,
             Extent::read(raw.need("rx")?, raw.need("ry")?)?,
         )))
+    }
+
+    fn drawn_by(&self) -> Option<&'static str> {
+        Some(RULE_BOX)
+    }
+
+    fn draw(
+        &self,
+        drag: &Drag,
+        id: ShapeId,
+        style: StyleName,
+    ) -> Result<SharedShape, DrawingProblem> {
+        let (origin, extent) = drag.spanned_box()?;
+        let radii = Extent::exact(
+            exact::plain(&exact::half(extent.width())?)?,
+            exact::plain(&exact::half(extent.height())?)?,
+        )?;
+        let center = Point::exact(
+            exact::plain(&exact::sum(origin.x(), radii.width())?)?,
+            exact::plain(&exact::sum(origin.y(), radii.height())?)?,
+        );
+        Ok(Arc::new(Ellipse::new(id, style, center, radii)))
     }
 }

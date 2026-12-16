@@ -10,8 +10,8 @@ use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
 use crate::{
-    Bounds, DrawingProblem, PathData, Point, Remap, Shape, ShapeId, ShapeKind, SharedShape,
-    StyleName, Summary,
+    Bounds, Drag, DrawingProblem, PathData, Point, RULE_SEGMENT, Remap, Shape, ShapeId, ShapeKind,
+    SharedShape, StyleName, Summary,
 };
 
 /// A straight line.
@@ -111,5 +111,19 @@ impl ShapeFactory for SegmentFactory {
             Point::read(raw.need("x1")?, raw.need("y1")?)?,
             Point::read(raw.need("x2")?, raw.need("y2")?)?,
         )))
+    }
+
+    fn drawn_by(&self) -> Option<&'static str> {
+        Some(RULE_SEGMENT)
+    }
+
+    fn draw(
+        &self,
+        drag: &Drag,
+        id: ShapeId,
+        style: StyleName,
+    ) -> Result<SharedShape, DrawingProblem> {
+        let (from, to) = drag.line()?;
+        Ok(Arc::new(Segment::new(id, style, from, to)))
     }
 }

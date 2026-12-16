@@ -32,6 +32,8 @@ pub const COMMAND_EDIT: &str = "drawing.edit";
 pub const COMMAND_SHAPE_ADD: &str = "drawing.shape.add";
 /// `drawing.shape.place.set`: one shape put at a frame (move and resize in one), at the revision the caller saw.
 pub const COMMAND_SHAPE_PLACE: &str = "drawing.shape.place.set";
+/// `drawing.shape.frame`: a new shape drawn by a drag (two world points and a rule), at the revision the caller saw.
+pub const COMMAND_SHAPE_FRAME: &str = "drawing.shape.frame";
 /// `drawing.shape.remove`: one shape (a group with everything in it) taken away, at the revision the caller saw.
 pub const COMMAND_SHAPE_REMOVE: &str = "drawing.shape.remove";
 /// `drawing.import`: a new drawing from the text of an SVG file.
@@ -46,6 +48,8 @@ pub(crate) enum Served {
     Rows,
     /// `single-record@1.2`: one drawing.
     Record,
+    /// `frame-kinds@1.0`: the kinds a canvas frame tool can draw.
+    FrameKinds,
 }
 
 /// The form a key `name@x.y` or `name@x.y.z` names (the patch does not count), if this module draws it.
@@ -54,6 +58,7 @@ pub(crate) fn served(form: &str) -> Option<Served> {
     match (name, v.major, v.minor) {
         ("rows", 1, 0) => Some(Served::Rows),
         ("single-record", 1, 2) => Some(Served::Record),
+        ("frame-kinds", 1, 0) => Some(Served::FrameKinds),
         _ => None,
     }
 }

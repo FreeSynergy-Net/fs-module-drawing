@@ -8,8 +8,9 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::drawn::DrawnDefaults;
 use crate::words::unreadable;
-use crate::{DrawingLimits, DrawingProblem, ShapeId, ShapeKind, SharedShape, StyleName};
+use crate::{Drag, DrawingLimits, DrawingProblem, ShapeId, ShapeKind, SharedShape, StyleName};
 
 /// One shape entry of a data file.
 #[derive(Clone, Debug, Default, Deserialize, Serialize)]
@@ -71,12 +72,31 @@ pub(crate) trait ShapeFactory: Send + Sync {
 
     /// The shape object of `raw`; `kinds` makes the children of a group.
     fn build(&self, raw: &RawShape, kinds: &ShapeKinds) -> Result<SharedShape, DrawingProblem>;
+
+    /// The rule word a drag draws this kind by (`box`, `segment`); `None` = a drag cannot draw it.
+    fn drawn_by(&self) -> Option<&'static str> {
+        None
+    }
+
+    /// The shape of this kind a drag draws.
+    ///
+    /// # Errors
+    /// [`DrawingProblem::ShapeUnplaceable`] for a kind that is not drawn by a drag, or what the drag refuses.
+    fn draw(
+        &self,
+        _drag: &Drag,
+        id: ShapeId,
+        _style: StyleName,
+    ) -> Result<SharedShape, DrawingProblem> {
+        Err(DrawingProblem::ShapeUnplaceable(id.to_string()))
+    }
 }
 
 /// The kinds of shape the module knows, and the rules shapes are made under.
 pub struct ShapeKinds {
     factories: Vec<Box<dyn ShapeFactory>>,
     limits: DrawingLimits,
+    pub(crate) drawn: DrawnDefaults,
 }
 
 impl ShapeKinds {
@@ -94,7 +114,18 @@ impl ShapeKinds {
                 Box::new(crate::group::GroupFactory),
             ],
             limits,
+            drawn: DrawnDefaults::standard(),
         }
+    }
+
+    pub(crate) fn factories(&self) -> impl Iterator<Item = &dyn ShapeFactory> {
+        self.factories.iter().map(AsRef::as_ref)
+    }
+
+    pub(crate) fn factory(&self, word: &str) -> Result<&dyn ShapeFactory, DrawingProblem> {
+        self.factories()
+            .find(|f| f.word() == word)
+            .ok_or_else(|| DrawingProblem::ShapeKindUnknown(word.to_owned()))
     }
 
     /// The rules shapes are made under.
@@ -122,10 +153,6 @@ impl ShapeKinds {
     /// # Errors
     /// [`DrawingProblem::ShapeKindUnknown`], or what the kind refuses of the values.
     pub fn build(&self, raw: &RawShape) -> Result<SharedShape, DrawingProblem> {
-        self.factories
-            .iter()
-            .find(|f| f.word() == raw.kind)
-            .ok_or_else(|| DrawingProblem::ShapeKindUnknown(raw.kind.clone()))?
-            .build(raw, self)
+        self.factory(&raw.kind)?.build(raw, self)
     }
 }

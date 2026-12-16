@@ -8,10 +8,12 @@
 #![allow(clippy::result_large_err)] // `Refusal` is the one refusal type of the contract `ModuleCore`
 
 use fs_drawing_geometry::CraftGeometry;
-use fs_drawing_module::{DrawingEdit, DrawingId, Drawings, Frame, Revision, ShapeId, SharedShape};
+use fs_drawing_module::{
+    DrawingEdit, DrawingId, Drawings, Frame, Revision, ShapeId, SharedShape, Stroke,
+};
 use fs_kernel_interfaces::module::{Applied, Invocation, Refusal};
 
-use crate::args::{PLACE_ARGS, REMOVE_ARGS, collect, target};
+use crate::args::{FRAME_ARGS, PLACE_ARGS, REMOVE_ARGS, collect, target};
 use crate::commands::done;
 use crate::core::DrawingCore;
 use crate::errors::refusal_of;
@@ -52,6 +54,28 @@ impl<R: Drawings + 'static> DrawingCore<R> {
             .with_shape_placed(&shape, &frame, &CraftGeometry)
             .map_err(|e| refusal_of(&e))?;
         self.write_shapes(&id, seen, shapes, "shape-placed").await
+    }
+
+    pub(crate) async fn shape_frame(&self, c: &Invocation) -> Result<Applied, Refusal> {
+        let got = collect(&c.args, &FRAME_ARGS)?;
+        let id = target(c, got.get("id"))?;
+        let seen = seen_revision(c)?;
+        let said = |p: &str| got.get(p).map_or("", String::as_str);
+        let stroke = Stroke::read(
+            said("kind"),
+            said("rule"),
+            said("x1"),
+            said("y1"),
+            said("x2"),
+            said("y2"),
+        )
+        .map_err(|e| refusal_of(&e))?;
+        let drawing = self.drawings.get(&id).await.map_err(|e| refusal_of(&e))?;
+        let (shapes, made) = drawing
+            .with_shape_drawn(&self.kinds, &stroke)
+            .map_err(|e| refusal_of(&e))?;
+        self.write_shapes(&id, seen, shapes, &format!("shape-framed:{made}"))
+            .await
     }
 
     pub(crate) async fn shape_remove(&self, c: &Invocation) -> Result<Applied, Refusal> {

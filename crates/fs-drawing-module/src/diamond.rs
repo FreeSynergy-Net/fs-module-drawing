@@ -10,8 +10,8 @@ use crate::outline;
 use crate::raw::{RawShape, ShapeFactory, ShapeKinds};
 use crate::shape::styled;
 use crate::{
-    Bounds, DrawingProblem, Extent, PathData, Point, Remap, Shape, ShapeId, ShapeKind, SharedShape,
-    StyleName, Summary,
+    Bounds, Drag, DrawingProblem, Extent, PathData, Point, RULE_BOX, Remap, Shape, ShapeId,
+    ShapeKind, SharedShape, StyleName, Summary,
 };
 
 /// A diamond.
@@ -114,5 +114,19 @@ impl ShapeFactory for DiamondFactory {
             Point::read(raw.need("x")?, raw.need("y")?)?,
             Extent::read(raw.need("width")?, raw.need("height")?)?,
         )))
+    }
+
+    fn drawn_by(&self) -> Option<&'static str> {
+        Some(RULE_BOX)
+    }
+
+    fn draw(
+        &self,
+        drag: &Drag,
+        id: ShapeId,
+        style: StyleName,
+    ) -> Result<SharedShape, DrawingProblem> {
+        let (origin, extent) = drag.spanned_box()?;
+        Ok(Arc::new(Diamond::new(id, style, origin, extent)))
     }
 }

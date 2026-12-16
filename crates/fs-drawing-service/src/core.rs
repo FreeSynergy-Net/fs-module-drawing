@@ -23,11 +23,11 @@ use crate::catalog::declared;
 use crate::errors::refusal_of;
 use crate::forms::{
     COMMAND_CREATE, COMMAND_EDIT, COMMAND_EXPORT, COMMAND_GET, COMMAND_IMPORT, COMMAND_LIST,
-    COMMAND_SHAPE_ADD, COMMAND_SHAPE_PLACE, COMMAND_SHAPE_REMOVE, LEVEL, PROVIDER, Served, refuse,
-    served,
+    COMMAND_SHAPE_ADD, COMMAND_SHAPE_FRAME, COMMAND_SHAPE_PLACE, COMMAND_SHAPE_REMOVE, LEVEL,
+    PROVIDER, Served, refuse, served,
 };
 use crate::limits::Limits;
-use crate::rows::{row, whole};
+use crate::rows::{frame_kind, row, whole};
 
 /// The drawing module over one store of drawings, the limits it keeps and the rules that say who may.
 pub struct DrawingCore<R> {
@@ -88,6 +88,15 @@ impl<R: Drawings + 'static> DrawingCore<R> {
         Ok(page)
     }
 
+    /// The kinds a frame tool can draw, from the registry of shape kinds (no second list).
+    fn frame_kinds_page(&self) -> Page {
+        let drawable = self.kinds.drawable();
+        let mut page = Page::default();
+        page.records = drawable.iter().map(frame_kind).collect();
+        page.total = Some(drawable.len() as u64);
+        page
+    }
+
     /// One drawing, by its id as the scope.
     async fn record_page(&self, scope: &str) -> Result<Page, Refusal> {
         let id = DrawingId::read(scope.strip_prefix("urn:uuid:").unwrap_or(scope));
@@ -120,7 +129,7 @@ impl<R: Drawings + 'static> ModuleRead for DrawingCore<R> {
         let Some(form) = served(&q.form) else {
             return Err(refuse(
                 kinds::UNKNOWN_FORM,
-                "this module draws rows@1.0.0 and single-record@1.2.0",
+                "this module draws rows@1.0.0, single-record@1.2.0 and frame-kinds@1.0.0",
             ));
         };
         if self.rules.hidden(cx, "", "").is_some() {
@@ -129,6 +138,7 @@ impl<R: Drawings + 'static> ModuleRead for DrawingCore<R> {
         match form {
             Served::Rows => self.rows_page(&q).await,
             Served::Record => self.record_page(&q.scope).await,
+            Served::FrameKinds => Ok(self.frame_kinds_page()),
         }
     }
 
@@ -157,6 +167,7 @@ impl<R: Drawings + 'static> ModuleCore for DrawingCore<R> {
             COMMAND_CREATE => self.create(c).await,
             COMMAND_EDIT => self.edit(c).await,
             COMMAND_SHAPE_ADD => self.shape_add(c).await,
+            COMMAND_SHAPE_FRAME => self.shape_frame(c).await,
             COMMAND_SHAPE_PLACE => self.shape_place(c).await,
             COMMAND_SHAPE_REMOVE => self.shape_remove(c).await,
             COMMAND_IMPORT => self.import(c).await,

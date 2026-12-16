@@ -49,3 +49,17 @@ pub async fn remove(s: &form_source::Client, id: &str, shape: &str, expect: &str
 pub fn rejected(said: &Answer) -> bool {
     said.failed && said.kind == "form-source-rejected"
 }
+
+/// `drawing.shape.frame`: kind, rule and the two points of the drag.
+pub async fn frame(s: &form_source::Client, id: &str, drag: [&str; 6], expect: &str) -> Answer {
+    let [kind, rule, x1, y1, x2, y2] = drag;
+    let pairs = [
+        ("kind", kind),
+        ("rule", rule),
+        ("x1", x1),
+        ("y1", y1),
+        ("x2", x2),
+        ("y2", y2),
+    ];
+    invoke(s, "drawing.shape.frame", id, &pairs, expect).await
+}

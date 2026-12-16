@@ -310,6 +310,91 @@
       }
     },
     {
+      "capability": "drawing.shape.frame",
+      "object": "Drawing",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "label": "drawing.cmd.shape-frame",
+      "access": "write",
+      "expect": "required",
+      "one_of": [
+        [
+          "id",
+          "record"
+        ]
+      ],
+      "params": [
+        {
+          "path": "id",
+          "type": "text",
+          "label": "drawing.param.id",
+          "hint": "drawing.hint.id",
+          "order": 1
+        },
+        {
+          "path": "kind",
+          "type": "text",
+          "label": "drawing.param.kind",
+          "hint": "drawing.hint.kind",
+          "order": 2,
+          "required": true,
+          "group": "drawing.group.frame"
+        },
+        {
+          "path": "rule",
+          "type": "text",
+          "label": "drawing.param.rule",
+          "hint": "drawing.hint.rule",
+          "order": 3,
+          "required": true,
+          "group": "drawing.group.frame"
+        },
+        {
+          "path": "x1",
+          "type": "text",
+          "label": "drawing.param.x1",
+          "hint": "drawing.hint.x1",
+          "order": 4,
+          "required": true,
+          "group": "drawing.group.frame"
+        },
+        {
+          "path": "y1",
+          "type": "text",
+          "label": "drawing.param.y1",
+          "hint": "drawing.hint.y1",
+          "order": 5,
+          "required": true,
+          "group": "drawing.group.frame"
+        },
+        {
+          "path": "x2",
+          "type": "text",
+          "label": "drawing.param.x2",
+          "hint": "drawing.hint.x2",
+          "order": 6,
+          "required": true,
+          "group": "drawing.group.frame"
+        },
+        {
+          "path": "y2",
+          "type": "text",
+          "label": "drawing.param.y2",
+          "hint": "drawing.hint.y2",
+          "order": 7,
+          "required": true,
+          "group": "drawing.group.frame"
+        }
+      ],
+      "help": {
+        "topic": "drawing-shape-frame",
+        "text": {
+          "en": "Draw ONE new shape on a drawing by a drag: the kind (rect, ellipse, diamond or line), the rule the kind is drawn by (box for rect, ellipse and diamond: the shape fills the box the two points span, whichever way the drag went; segment for a line: from the first point to the second) and the two points of the drag, start x1 y1 and end x2 y2, all exact decimal numbers in the coordinates of the drawing. A box with no width or no height, and a line of no length, is refused; so is a kind drawn by another rule (a rect by segment) and a kind that cannot be drawn. The shape gets the default style of its kind and the first free id (drawn-1, drawn-2, ...); the answer text is shape-framed:<id>. The revision the caller saw is required in the expect slot; if the drawing changed since, nothing is written and the call answers conflict (409). The rules of the module apply to the whole drawing. The kinds a canvas frame tool can draw (with their rule and icon name) are served by the form frame-kinds@1.0.0.",
+          "de": "Zeichnet EINE neue Form auf eine Zeichnung durch ein Ziehen: die Art (rect, ellipse, diamond oder line), die Regel, nach der die Art gezogen wird (box fuer Rechteck, Ellipse und Raute: die Form fuellt den Kasten, den die zwei Punkte aufspannen, in welche Richtung auch gezogen wurde; segment fuer eine Linie: vom ersten zum zweiten Punkt) und die zwei Punkte des Ziehens, Anfang x1 y1 und Ende x2 y2, alles exakte Dezimalzahlen in den Koordinaten der Zeichnung. Ein Kasten ohne Breite oder Hoehe und eine Linie ohne Laenge werden abgelehnt, ebenso eine Art, die nach einer anderen Regel gezogen wird (ein Rechteck nach segment), und eine Art, die sich nicht ziehen laesst. Die Form bekommt den Standardstil ihrer Art und die erste freie Id (drawn-1, drawn-2, ...); der Antworttext ist shape-framed:<id>. Die Fassung, die der Aufrufer sah, ist Pflicht und steht im Feld expect; hat sich die Zeichnung seither geaendert, wird nichts geschrieben und der Aufruf antwortet conflict (409). Die Regeln des Moduls gelten fuer die ganze Zeichnung. Die Arten, die ein Rahmenwerkzeug der Leinwand ziehen kann (mit Regel und Icon-Name), liefert das Formular frame-kinds@1.0.0."
+        }
+      }
+    },
+    {
       "capability": "drawing.shape.remove",
       "object": "Drawing",
       "activity": "Delete",
