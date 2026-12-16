@@ -1,4 +1,5 @@
 # The bounds of one SVG reading (data, replaceable by a settings profile; nothing picks its own profile).
+# Every value has a code floor in src/limits.rs: a profile may be stricter, a wider value (or zero, or allow_dtd = true) is refused.
 # Most bytes of one file (the host's bound may be lower; the lower one wins).
 max_bytes = 16777216
 # Deepest XML element nesting (the root alone is 1).
