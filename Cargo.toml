@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/fs-drawing-module", "crates/fs-drawing-geometry", "crates/fs-drawing-store", "crates/fs-drawing-service", "crates/fs-format-svg"]
 
 [workspace.package]
-version = "0.0.1"
+version = "0.0.2"
 authors = ["FreeSynergy <support@freesynergy.net>"]
 repository = "https://github.com/FreeSynergy-Net/fs-module-drawing"
 edition = "2024"

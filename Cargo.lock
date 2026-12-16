@@ -710,7 +710,7 @@ checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
 
 [[package]]
 name = "fs-drawing-geometry"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "craft-geom",
  "fs-drawing-module",
@@ -721,7 +721,7 @@ dependencies = [
 
 [[package]]
 name = "fs-drawing-module"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "async-trait",
  "fs-kernel-types",
@@ -733,7 +733,7 @@ dependencies = [
 
 [[package]]
 name = "fs-drawing-service"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "capnp",
  "capnp-rpc",
@@ -759,7 +759,7 @@ dependencies = [
 
 [[package]]
 name = "fs-drawing-store"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "async-trait",
  "fs-drawing-module",
@@ -771,7 +771,7 @@ dependencies = [
 
 [[package]]
 name = "fs-format-svg"
-version = "0.0.1"
+version = "0.0.2"
 dependencies = [
  "craft-svg",
  "fs-drawing-module",

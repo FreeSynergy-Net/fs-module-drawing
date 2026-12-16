@@ -15,7 +15,7 @@ publish = false
 name = "fs_format_svg"
 
 [dependencies]
-fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.1", registry = "freesynergy" }
+fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.2", registry = "freesynergy" }
 fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy" }
 fs-kernel-formats = { version = "0.7.0", registry = "freesynergy" }
 fs-kernel-types = { version = "0.1.11", registry = "freesynergy" }
@@ -31,7 +31,7 @@ toml = "0.8"
 
 [dev-dependencies]
 fs-kernel-interfaces = { version = "0.7.0", registry = "freesynergy", features = ["conformance"] }
-fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.1", registry = "freesynergy" }
+fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.2", registry = "freesynergy" }
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }

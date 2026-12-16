@@ -27,7 +27,7 @@ These are the open items for this repo.
 - [ ] Settings profile for the limits (max shapes, depth, path length) and the page size (both ship as data defaults now).
 - [x] Arc flags glued to the next number in path data (`a1 1 0 00.5.5`) are read as single characters by the own `path_data.rs` too (2026-12-14, AC-2 branch `unreviewed/ac2-format-svg`; the own parser stays until the swap card below is done).
 - [x] Remove the DEV-ONLY `[patch]` block of Cargo.toml and take registry versions once fs-kernel-types 0.1.12 (the base kinds) and the 0.7.0 line are tagged. (2026-12-15, branch `unreviewed/pin-rpc-070`; no `[patch]` and no git source in the published crates remain)
-- [ ] Release caller (`.github/workflows/release.yml`, Windows build and smoke test), `metainfo.xml`, `catalog/settings.toml`: the module package (0.0.2 card; written 2026-12-16 on branch `unreviewed/release-caller`, tick when landed and the first release run is green)
+- [x] 2026-12-16 Release caller (`.github/workflows/release.yml`, Windows build and smoke test), `metainfo.xml`, `catalog/settings.toml`: the module package (0.0.2 card; written 2026-12-16 on branch `unreviewed/release-caller`, tick when landed and the first release run is green)
 - [ ] First CI run on the branch head (fmt, clippy, tests, the windows job).
 
 - [ ] MUST before the editing slice: replace the own SVG path parser and geometry (`path_data.rs`) by the geometry adapter (the craft-geom crate behind our `ShapeGeometry` trait, an unpublished member inside this repo; our exact-decimal check stays as the wrapper), and move the engine of the old drawing program fs-draw into this module (a move, not a rewrite) before paths typed by a person are parsed

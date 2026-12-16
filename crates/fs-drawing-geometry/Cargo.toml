@@ -15,7 +15,7 @@ publish = false
 name = "fs_drawing_geometry"
 
 [dependencies]
-fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.1", registry = "freesynergy" }
+fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.2", registry = "freesynergy" }
 fs-kernel-types = { version = "0.1.11", registry = "freesynergy" }
 # AC-1, pinned by exact rev (AD2, CLAUDE.md section 10: followed upstream, never forked, changed only by a wrapper).
 craft-geom = { git = "https://github.com/storytold/craft-libs", rev = "091f0173ca53eb5421334de65d59ebf51d5b207e" }
@@ -23,7 +23,7 @@ craft-geom = { git = "https://github.com/storytold/craft-libs", rev = "091f0173c
 rstar = "0.14"
 
 [dev-dependencies]
-fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.1", registry = "freesynergy", features = ["conformance"] }
+fs-drawing-module = { path = "../fs-drawing-module", version = "0.0.2", registry = "freesynergy", features = ["conformance"] }
 proptest = "1"
 
 [lints.clippy]
