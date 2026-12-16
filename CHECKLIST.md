@@ -98,8 +98,8 @@ Prepared with the help of an AI assistant (Claude).
 
 ## Cards from the review of d4-shape-frame (16.12.2026)
 
-- [ ] N1: `Stroke` and `Drawable` hand out plain strings (kind, rule, icon): turn them into the shape kind object, a rule object and an icon name object.
-- [ ] N2: a kind without an icon line in `data/drawn.toml` gets an empty icon name: make it "none" or refuse at load.
+- [x] 2026-12-16 N1: `Stroke` and `Drawable` carry the shape kind, `FrameRule` and `IconName` (branch d4-shape-frame-b, a077c952).
+- [x] 2026-12-16 N2: the icon is an `Option<IconName>`; a bad name refuses the load (d4-shape-frame-b).
 - [ ] N3: `frame-kinds@1.0.0` goes into the contract's form list (owner c3, next interfaces release, with named channels items/label/rule/icon); then drop the `AHEAD_OF_THE_CONTRACT` skip in `tests/catalog.rs` and change the map to the named channels.
 - [ ] N4: check the icon names against fs-icons (is the diamond `draw-polygon`?).
 - [ ] N5: the command help repeats the kind list: point to the form `frame-kinds` instead.
