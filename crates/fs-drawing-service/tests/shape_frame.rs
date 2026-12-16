@@ -183,8 +183,8 @@ async fn the_form_frame_kinds_lists_exactly_the_kinds_the_command_accepts() {
             .map(|r| {
                 (
                     common::field(r, "kind").to_owned(),
-                    common::field(r, "frame-kind-rule").to_owned(),
-                    common::field(r, "frame-kind-icon").to_owned(),
+                    common::field(r, "rule").to_owned(),
+                    common::field(r, "icon").to_owned(),
                 )
             })
             .collect();

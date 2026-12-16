@@ -42,10 +42,10 @@ pub(crate) fn frame_kind(kind: &Drawable) -> RecordView {
     kind.kind.word().clone_into(&mut view.id);
     view.values = vec![
         value("kind", kind.kind.word()),
-        value("frame-kind-rule", kind.rule.word()),
+        value("rule", kind.rule.word()),
     ];
     if let Some(icon) = &kind.icon {
-        view.values.push(value("frame-kind-icon", icon.as_str()));
+        view.values.push(value("icon", icon.as_str()));
     }
     view
 }
