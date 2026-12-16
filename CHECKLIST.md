@@ -52,6 +52,7 @@ These are the open items for this repo.
 
 - [ ] Windows build of the geometry adapter (the crate `fs-drawing-geometry` with the git dependency craft-geom): not tried on a Windows target yet; the `windows` check job must show it green before any release (a red Windows job is fixed, never switched off)
 - [ ] Supply-chain allow line for the git source of craft-geom (storytold/craft-libs, exact revision 091f0173), reviewed once in the source gate, with the notice and attribution files shipped in the package
+- [x] 2026-12-16 (T3): the file `LICENSE-THIRD-PARTY-craft-libs` (notice, revision, licence text) sits in the repo root, so the packaging step `copy_docs` (LICENSE* next to the binaries) ships it with the package; the Apache text stays referenced, not copied. Note: craft-svg is a git dependency too; its allow line belongs to the same card above.
 - [ ] Bump the craft-geom revision through the foreign-pin-bump workflow in a short rhythm (follow upstream, never patch their code); a red adapter kit is an adapter fix
 - [ ] The legacy tests of the old drawing program that stay behind are accounted for per area in a drop list (where each responsibility lives now or which card holds it); the legacy code is not deleted before each area has a home or an accepted drop
 
